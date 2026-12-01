@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
-<script src="data.js?v=20261201121031"></script>
+<script src="data.js?v=20261201121455"></script>
 <style>
 /* Identidad Makani Luxury Wanderlust (makaniluxury.com): dorado, arena, crema, gris carbón y verde agua.
    Títulos: Jost (sustituto web de Saveur Sans, la tipografía de títulos de la marca). Texto: Raleway (tipografía de la marca). */
@@ -2093,7 +2093,9 @@ document.querySelectorAll("#agrLleg button").forEach(b=>b.onclick=()=>{ document
 function renderMeta(){
   // Meta del mes en curso (config/metas_pax.csv): pax de pasadías DIGITALES por FECHA DE VISITA.
   // WhatsApp IG + Web (front, FECHA INGRESO RESERVA) + Palco (pax GA4, FOR TWO = 2; sin fecha de visita -> se usa la fecha de compra).
-  const el = $("#metaMes"), fin = D.rango.front_hasta, mes = fin.slice(0,7);
+  // Obedece el filtro (pedido 1-dic-2026): mes = el de la fecha "hasta" del filtro; corte = esa fecha
+  // (o el último día del Front si es posterior). Así, filtrando noviembre se ve cómo cerró noviembre.
+  const el = $("#metaMes"), fin = B < D.rango.front_hasta ? B : D.rango.front_hasta, mes = B.slice(0,7);
   const m = (D.metas||[]).find(o=>o.mes===mes && o.producto==="Pasadías");
   if(!m){ el.innerHTML = ""; return; }
   const ini = mes+"-01", diasMes = new Date(+mes.slice(0,4), +mes.slice(5,7), 0).getDate(), finMes = mes+"-"+String(diasMes).padStart(2,"0");
@@ -2118,16 +2120,16 @@ function renderMeta(){
   el.innerHTML = `<div class="meta-mes"><h3>Meta de ${mesNom}: ${fmt(meta)} pax de pasadías digitales</h3>
     <div class="nums">
       <div><div class="l">Ya vinieron</div><div class="v">${fmt(hecho)} pax</div><div class="s">del 1 al ${etiqFin}</div></div>
-      <div><div class="l">Total vendido</div><div class="v">${fmt(vendido)} pax</div><div class="s">${pct(vendido/meta,0)} de la meta · a hoy deberíamos ir en ${pct(esperado/meta,0)} (${fmt(esperado)} pax)</div></div>
+      <div><div class="l">Total vendido</div><div class="v">${fmt(vendido)} pax</div><div class="s">${pct(vendido/meta,0)} de la meta · al ${etiqFin} deberíamos ir en ${pct(esperado/meta,0)} (${fmt(esperado)} pax)</div></div>
       <div><div class="l">Faltan por vender</div><div class="v">${fmt(falta)} pax</div><div class="s">${porDia==null?"":`unos ${fmt(porDia)} por día en los ${rest} días que quedan`}</div></div>
     </div>
     <div class="meta-bar" style="margin-top:18px">
       <div class="fill" style="width:${w1}%;background:${C.ocean}"></div>
       <div class="fill" style="position:absolute;top:0;left:${w1}%;width:${w2}%;background:${C.ocean};opacity:.35;border-radius:0 10px 10px 0"></div>
-      <div class="marca" style="left:${wHoy}%" title="a hoy deberíamos ir en ${fmt(esperado)} pax"></div>
+      <div class="marca" style="left:${wHoy}%" title="al ${etiqFin} deberíamos ir en ${fmt(esperado)} pax"></div>
     </div>
-    <div class="meta-escala"><span><b style="color:${C.ocean}">■</b> ya vinieron ${fmt(hecho)} &nbsp; <b style="color:${C.ocean};opacity:.4">■</b> reservados para venir ${fmt(waFuturo)} &nbsp; <b style="color:var(--char)">|</b> a hoy deberíamos ir en ${fmt(esperado)}</span><span>meta ${fmt(meta)}</span></div>
-    <div class="nota" style="margin-top:14px">Cómo se cuenta: un pax suma a la meta el día que visita Makani, no el día que compra. Digital = clientes que llegan por Instagram o la página web: por WhatsApp (${fmt(wa)} pax) o comprando en línea en Palco (${fmt(pl)} pax). La meta diaria es un promedio simple (${fmt(meta)} ÷ ${diasMes} días). Datos hasta el ${etiqFin}, último día registrado por el Front.</div></div>`;
+    <div class="meta-escala"><span><b style="color:${C.ocean}">■</b> ya vinieron ${fmt(hecho)} &nbsp; <b style="color:${C.ocean};opacity:.4">■</b> reservados para venir ${fmt(waFuturo)} &nbsp; <b style="color:var(--char)">|</b> al ${etiqFin} deberíamos ir en ${fmt(esperado)}</span><span>meta ${fmt(meta)}</span></div>
+    <div class="nota" style="margin-top:14px">Cómo se cuenta: un pax suma a la meta el día que visita Makani, no el día que compra. Digital = clientes que llegan por Instagram o la página web: por WhatsApp (${fmt(wa)} pax) o comprando en línea en Palco (${fmt(pl)} pax). La meta diaria es un promedio simple (${fmt(meta)} ÷ ${diasMes} días). Datos hasta el ${etiqFin} (fecha final del filtro, o el último día registrado por el Front si es anterior). Cambia con el filtro de fechas.</div></div>`;
 }
 // Inversión vs presupuesto aprobado (config/presupuesto_aprobado.csv). Obedece el filtro (pedido 1-dic-2026):
 // mes = el de la fecha "hasta" del filtro; invertido = rango filtrado dentro de ese mes.
