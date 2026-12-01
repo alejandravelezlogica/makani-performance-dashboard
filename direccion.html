@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
-<script src="data.js?v=20261201120227"></script>
+<script src="data.js?v=20261201121031"></script>
 <style>
 /* Identidad Makani Luxury Wanderlust (makaniluxury.com): dorado, arena, crema, gris carbón y verde agua.
    Títulos: Jost (sustituto web de Saveur Sans, la tipografía de títulos de la marca). Texto: Raleway (tipografía de la marca). */
@@ -2129,13 +2129,16 @@ function renderMeta(){
     <div class="meta-escala"><span><b style="color:${C.ocean}">■</b> ya vinieron ${fmt(hecho)} &nbsp; <b style="color:${C.ocean};opacity:.4">■</b> reservados para venir ${fmt(waFuturo)} &nbsp; <b style="color:var(--char)">|</b> a hoy deberíamos ir en ${fmt(esperado)}</span><span>meta ${fmt(meta)}</span></div>
     <div class="nota" style="margin-top:14px">Cómo se cuenta: un pax suma a la meta el día que visita Makani, no el día que compra. Digital = clientes que llegan por Instagram o la página web: por WhatsApp (${fmt(wa)} pax) o comprando en línea en Palco (${fmt(pl)} pax). La meta diaria es un promedio simple (${fmt(meta)} ÷ ${diasMes} días). Datos hasta el ${etiqFin}, último día registrado por el Front.</div></div>`;
 }
-// Inversión del mes en curso vs presupuesto aprobado (config/presupuesto_aprobado.csv). No depende del filtro de fechas.
+// Inversión vs presupuesto aprobado (config/presupuesto_aprobado.csv). Obedece el filtro (pedido 1-dic-2026):
+// mes = el de la fecha "hasta" del filtro; invertido = rango filtrado dentro de ese mes.
 function renderInvMes(){
-  const mes = D.rango.max.slice(0,7), ap = (CAL.aprobado||{})[mes] || {};
+  const mes = B.slice(0,7), ap = (CAL.aprobado||{})[mes] || {};
   // Mismo corte que el resto del informe (último día completo, el del Front): así la inversión no difiere del resumen
-  const corte = (D.rango.front_hasta && D.rango.front_hasta < D.rango.max) ? D.rango.front_hasta : D.rango.max;
-  const inv = {Meta: META_ALL.filter(r=>r.fecha.startsWith(mes) && r.fecha<=corte).reduce((t,r)=>t+r.gasto,0),
-               Google: GOO_ALL.filter(r=>r.fecha.startsWith(mes) && r.fecha<=corte).reduce((t,r)=>t+r.costo,0)};
+  const ultimo = (D.rango.front_hasta && D.rango.front_hasta < D.rango.max) ? D.rango.front_hasta : D.rango.max;
+  const ini = A > mes+"-01" ? A : mes+"-01", corte = B < ultimo ? B : ultimo;
+  const enRango = r => r.fecha.startsWith(mes) && r.fecha>=ini && r.fecha<=corte;
+  const inv = {Meta: META_ALL.filter(enRango).reduce((t,r)=>t+r.gasto,0),
+               Google: GOO_ALL.filter(enRango).reduce((t,r)=>t+r.costo,0)};
   const hasta = {Meta: null, Google: null};
   const fila = (lbl, a, i, h) => { const u = a ? i/a : null;
     const barra = u==null ? "" : `<div style="height:6px;background:var(--cream-2);border-radius:3px;margin-top:5px"><div style="height:6px;width:${Math.min(100,u*100)}%;background:${u>1?"var(--neg)":"var(--teal-d)"};border-radius:3px"></div></div>`;
@@ -2146,7 +2149,8 @@ function renderInvMes(){
     <tr class="tot"><td>Total</td><td class="n">${aT?money(aT):"sin definir"}</td><td class="n">${money(iT)}</td><td class="n">${aT?pct(iT/aT):"—"}</td><td class="n">${aT?money(aT-iT):"—"}</td></tr></tbody></table>`;
   const [y,m] = mes.split("-").map(Number);
   const fc = d => { const [yy,mm,dd] = d.split("-").map(Number); return new Date(yy,mm-1,dd).toLocaleDateString("es-CO",{day:"numeric",month:"long"}); };
-  $("#notaInvMes").innerHTML = `Mes en curso (${new Date(y,m-1,1).toLocaleDateString("es-CO",{month:"long",year:"numeric"})}), todas las campañas de los dos productos, invertido hasta el ${fc(corte)} (mismo corte que el resto del informe). No cambia con el filtro de fechas.`;
+  const parcial = ini > mes+"-01" ? ` desde el ${fc(ini)}` : "";
+  $("#notaInvMes").innerHTML = `${new Date(y,m-1,1).toLocaleDateString("es-CO",{month:"long",year:"numeric"})} (mes de la fecha final del filtro), todas las campañas de los dos productos, invertido${parcial} hasta el ${fc(corte)}. Cambia con el filtro de fechas.`;
 }
 function render(){
   A=$("#desde").value; B=$("#hasta").value; if(A>B){ [A,B]=[B,A]; }
