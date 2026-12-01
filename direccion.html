@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
-<script src="data.js?v=20261201121455"></script>
+<script src="data.js?v=20261201123030"></script>
 <style>
 /* Identidad Makani Luxury Wanderlust (makaniluxury.com): dorado, arena, crema, gris carbón y verde agua.
    Títulos: Jost (sustituto web de Saveur Sans, la tipografía de títulos de la marca). Texto: Raleway (tipografía de la marca). */
@@ -2138,14 +2138,24 @@ function renderInvMes(){
   // Mismo corte que el resto del informe (último día completo, el del Front): así la inversión no difiere del resumen
   const ultimo = (D.rango.front_hasta && D.rango.front_hasta < D.rango.max) ? D.rango.front_hasta : D.rango.max;
   const ini = A > mes+"-01" ? A : mes+"-01", corte = B < ultimo ? B : ultimo;
-  const enRango = r => r.fecha.startsWith(mes) && r.fecha>=ini && r.fecha<=corte;
-  const inv = {Meta: META_ALL.filter(enRango).reduce((t,r)=>t+r.gasto,0),
-               Google: GOO_ALL.filter(enRango).reduce((t,r)=>t+r.costo,0)};
-  const hasta = {Meta: null, Google: null};
+  // Periodo real del presupuesto por plataforma (presupuesto_aprobado.csv desde/hasta; SOLO este cuadro, 1-dic-2026).
+  // Ej.: Google nov-26 = 31-oct→29-nov; dic-26 desde 30-nov. Si el filtro cubre el mes desde el día 1, se usa el inicio real.
+  const per = ((CAL.periodo_aprobado||{})[mes]) || {};
+  const rango = k => { const p = per[k] || {};
+    const d = (p.desde && ini === mes+"-01") ? p.desde : (p.desde && p.desde > ini ? p.desde : ini);
+    const h = (p.hasta && p.hasta < corte) ? p.hasta : corte; return [d, h]; };
+  const sumar = (rows, k, campo) => { const [d,h] = rango(k); return rows.filter(r=>r.fecha>=d && r.fecha<=h).reduce((t,r)=>t+r[campo],0); };
+  const inv = {Meta: sumar(META_ALL, "Meta", "gasto"), Google: sumar(GOO_ALL, "Google", "costo")};
+  const fd = d => { const [yy,mm,dd] = d.split("-").map(Number); return new Date(yy,mm-1,dd).toLocaleDateString("es-CO",{day:"numeric",month:"short"}); };
+  const etq = k => { if(!per[k]) return null; const [d,h] = rango(k); return `${fd(d)} – ${fd(h)}`; };
+  const hasta = {Meta: etq("Meta"), Google: etq("Google")};
   const fila = (lbl, a, i, h) => { const u = a ? i/a : null;
     const barra = u==null ? "" : `<div style="height:6px;background:var(--cream-2);border-radius:3px;margin-top:5px"><div style="height:6px;width:${Math.min(100,u*100)}%;background:${u>1?"var(--neg)":"var(--teal-d)"};border-radius:3px"></div></div>`;
-    return `<tr><td>${lbl}${h?` <span class="nota">(datos al ${h})</span>`:""}</td><td class="n">${a?money(a):"sin definir"}</td><td class="n">${money(i)}</td><td class="n">${u==null?"—":pct(u)}${barra}</td><td class="n">${a?money(a-i):"—"}</td></tr>`; };
-  const aT = (ap.Meta||0)+(ap.Google||0), iT = inv.Meta+inv.Google; TOT.invMes = {meta:inv.Meta, google:inv.Google, mes};
+    return `<tr><td>${lbl}${h?` <span class="nota">(${h})</span>`:""}</td><td class="n">${a?money(a):"sin definir"}</td><td class="n">${money(i)}</td><td class="n">${u==null?"—":pct(u)}${barra}</td><td class="n">${a?money(a-i):"—"}</td></tr>`; };
+  // Para la auditoría: lo invertido en el mes calendario (debe cuadrar con el Resumen) + lo que muestra el cuadro
+  const cal = (rows, campo) => rows.filter(r=>r.fecha.startsWith(mes) && r.fecha>=ini && r.fecha<=corte).reduce((t,r)=>t+r[campo],0);
+  const aT = (ap.Meta||0)+(ap.Google||0), iT = inv.Meta+inv.Google;
+  TOT.invMes = {meta: cal(META_ALL,"gasto"), google: cal(GOO_ALL,"costo"), meta_cuadro: inv.Meta, google_cuadro: inv.Google, mes};
   $("#tablaInvMes").innerHTML = `<table class="cv"><thead><tr><th>Plataforma</th><th class="n">Aprobado</th><th class="n">Invertido</th><th class="n">% usado</th><th class="n">Disponible</th></tr></thead><tbody>
     ${fila("Meta Ads", ap.Meta, inv.Meta, hasta.Meta)}${fila("Google Ads", ap.Google, inv.Google, hasta.Google)}
     <tr class="tot"><td>Total</td><td class="n">${aT?money(aT):"sin definir"}</td><td class="n">${money(iT)}</td><td class="n">${aT?pct(iT/aT):"—"}</td><td class="n">${aT?money(aT-iT):"—"}</td></tr></tbody></table>`;
