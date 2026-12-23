@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
-<script src="data.js?v=20261223165426"></script>
+<script src="data.js?v=20261223170509"></script>
 <style>
 /* Identidad Makani Luxury Wanderlust (makaniluxury.com): dorado, arena, crema, gris carbón y verde agua.
    Títulos: Jost (sustituto web de Saveur Sans, la tipografía de títulos de la marca). Texto: Raleway (tipografía de la marca). */
@@ -346,6 +346,7 @@ body[data-vista="direccion"] .grid2:has(> .solo-equipo):not(:has(> .solo-direcci
   <a class="solo-equipo" data-s="horas">Días y horas</a>
   <a class="solo-equipo" data-s="segmentos">Segmentos y desperdicio</a>
   <a class="solo-equipo" data-s="calculadora">Calculadora</a>
+  <a class="solo-equipo" data-s="club">Total del club</a>
   <a data-s="mercados">Mercados</a>
   <a data-s="campanas">Campañas</a>
   <a class="solo-equipo" data-s="presupuesto">Presupuesto óptimo</a>
@@ -370,7 +371,6 @@ body[data-vista="direccion"] .grid2:has(> .solo-equipo):not(:has(> .solo-direcci
       <div class="nota" id="notaCV"></div>
       <div id="tablaCV"></div>
     </div>
-    <div class="card" id="cardClub"><h3>Total del club por segmento: cuánto es digital</h3><div class="nota" id="notaClub"></div><div class="tabla" id="tablaClub"></div></div>
     <div class="card solo-direccion"><h3>Inversión del mes: aprobado frente a invertido</h3><div class="nota" id="notaInvMes"></div><div class="tabla" id="tablaInvMes"></div></div>
     <div class="veredicto solo-equipo" id="veredicto"></div>
     <div class="card solo-equipo">
@@ -519,6 +519,10 @@ body[data-vista="direccion"] .grid2:has(> .solo-equipo):not(:has(> .solo-direcci
       <div class="card"><h3>Escenarios</h3><div class="nota">El costo por reserva varía mucho de una semana a otra. Rango con las últimas 8 semanas: optimista = semana típica barata (percentil 25), conservador = semana típica cara (percentil 75).</div><div id="cEsc"></div></div>
     </div>
     <div class="card"><h3>¿Qué ventana predice mejor? (backtest)</h3><div class="nota">Para cada ventana se "predijo" cada semana pasada con los datos previos y se comparó con lo real. Error mediano al predecir las reservas totales de la semana siguiente. Menor = mejor.</div><div id="cBack"></div></div>
+  </section>
+
+  <section id="club">
+    <div class="card" id="cardClub"><h3>Total del club por segmento: cuánto es digital</h3><div class="nota" id="notaClub"></div><div class="tabla" id="tablaClub"></div></div>
   </section>
 
   <section id="mercados">
@@ -1975,6 +1979,7 @@ function renderSeccion(s){
   if(s==="horas") renderHoras();
   if(s==="segmentos") renderSegmentos();
   if(s==="calculadora") renderCalculadora();
+  if(s==="club") renderClub();
   if(s==="mercados") renderMercados();
   if(s==="campanas") renderCampanas();
   if(s==="presupuesto") renderPresupuesto();
@@ -2214,7 +2219,7 @@ function render(){
   if(prod){ const sp = inversionSinProducto(A,B); avisoProd = ` · <span class="chip amar">Producto: ${prod}</span> Inversión excluida por no tener producto identificable (marca / mixta): Meta ${money(sp.meta)}, Google ${money(sp.goo)}. Los <b>leads</b> se muestran totales: el front no los separa por producto.`; }
   $("#periodo").innerHTML = `Periodo: <b>${A}</b> a <b>${B}</b> · Comparación: ${CA} a ${CB}${avisoProd}${avisoRegistro(A,B,x.leadsTot)}${avisoAprox(x)}`;
   if(DIR) renderInvMes();
-  renderComoVamos(); renderMeta(); renderClub(); renderLlegadas(); renderResumen(x,y); renderKPIs(x,y); insights(x,y); renderTendencia(); renderMix(x); renderOrigen(x,y);
+  renderComoVamos(); renderMeta(); renderLlegadas(); renderResumen(x,y); renderKPIs(x,y); insights(x,y); renderTendencia(); renderMix(x); renderOrigen(x,y);
   const activa = document.querySelector("#nav a.on").dataset.s; if(activa!=="resumen") renderSeccion(activa);
 }
 (function init(){
