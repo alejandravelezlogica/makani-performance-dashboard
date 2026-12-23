@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
-<script src="data.js?v=20261223164512"></script>
+<script src="data.js?v=20261223165426"></script>
 <style>
 /* Identidad Makani Luxury Wanderlust (makaniluxury.com): dorado, arena, crema, gris carbón y verde agua.
    Títulos: Jost (sustituto web de Saveur Sans, la tipografía de títulos de la marca). Texto: Raleway (tipografía de la marca). */
@@ -370,6 +370,7 @@ body[data-vista="direccion"] .grid2:has(> .solo-equipo):not(:has(> .solo-direcci
       <div class="nota" id="notaCV"></div>
       <div id="tablaCV"></div>
     </div>
+    <div class="card" id="cardClub"><h3>Total del club por segmento: cuánto es digital</h3><div class="nota" id="notaClub"></div><div class="tabla" id="tablaClub"></div></div>
     <div class="card solo-direccion"><h3>Inversión del mes: aprobado frente a invertido</h3><div class="nota" id="notaInvMes"></div><div class="tabla" id="tablaInvMes"></div></div>
     <div class="veredicto solo-equipo" id="veredicto"></div>
     <div class="card solo-equipo">
@@ -2092,6 +2093,43 @@ function renderLlegadas(){
 }
 $("#metLleg").onchange = renderLlegadas;
 document.querySelectorAll("#agrLleg button").forEach(b=>b.onclick=()=>{ document.querySelectorAll("#agrLleg button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); renderLlegadas(); });
+// Total del club de playa por segmento (Cover Manager + Palco), por FECHA DE VISITA (pedido 23-dic-2026).
+// Las reservas del Front están dentro de Cover: se reparten por origen; "Cover sin registro en el Front" es el resto.
+const CLUB = T(D.total_club);
+const CLUB_FILAS = [
+  ["dig", "Digital", null],
+  ["digital_wa", "WhatsApp · Instagram, Página Web, TikTok y ChatGPT (Front)", "dig"],
+  ["digital_palco", "Compras en línea (Palco Internet)", "dig"],
+  ["otr", "Otros segmentos", null],
+  ["referidos", "Referidos y socios (Front)", "otr"],
+  ["agencias", "Agencias (Front)", "otr"],
+  ["conserjes", "Conserjes de hoteles (Front)", "otr"],
+  ["ya_visitaron", "Ya nos visitaron (Front)", "otr"],
+  ["klm", "Tripulantes KLM (Front)", "otr"],
+  ["otros_front", "Otros orígenes (Front)", "otr"],
+  ["cruceros", "Cruceros (Cover)", "otr"],
+  ["eventos", "Eventos, bodas y cortesías (Cover)", "otr"],
+  ["palco_otros", "Agencias y taquilla (Palco)", "otr"],
+  ["cover_sin_front", "Reservas de Cover sin registro en el Front", "otr"]];
+function renderClub(){
+  const card = $("#cardClub");
+  if(!CLUB.length || $("#producto").value==="Villas"){ card.hidden = true; return; }
+  card.hidden = false;
+  const lim = (D.cover_meta||{}).visita_hasta || "9999-12-31";
+  const suma = (a,b) => { const o={}; CLUB_FILAS.forEach(([k])=>o[k]=0); o.total=0;
+    CLUB.filter(r=>enRango(r.fecha,a,b)).forEach(r=>{ CLUB_FILAS.forEach(([k,,g])=>{ if(g){ o[k]+=r[k]||0; o[g]+=r[k]||0; } }); o.total+=r.total||0; }); return o; };
+  const x = suma(A,B), y = suma(CA,CB), sinC = y.total<=0;
+  const fila = ([k,lbl,g]) => { const sub = !g;
+    return `<tr class="${sub?"":"sub"}"><td>${sub?`<b>${lbl}</b>`:lbl}</td>
+      <td class="n">${sub?`<b>${fmt(x[k])}</b>`:fmt(x[k])}</td><td class="n">${pct(x.total?x[k]/x.total:null)}</td>
+      <td class="n">${sinC?"—":fmt(y[k])}</td><td class="n">${sinC?"—":pct(y.total?y[k]/y.total:null)}</td>
+      <td class="n">${delta(x[k],y[k],false,sinC)}</td></tr>`; };
+  $("#tablaClub").innerHTML = `<table class="cv"><thead><tr><th>Segmento</th><th class="n">Pax</th><th class="n">% del total</th><th class="n">Pax comparación</th><th class="n">% comparación</th><th class="n">Variación</th></tr></thead><tbody>
+    ${CLUB_FILAS.map(fila).join("")}
+    <tr class="tot"><td>Total del club</td><td class="n">${fmt(x.total)}</td><td class="n">100%</td><td class="n">${sinC?"—":fmt(y.total)}</td><td class="n">${sinC?"—":"100%"}</td><td class="n">${delta(x.total,y.total,false,sinC)}</td></tr></tbody></table>`;
+  const exp = (D.cover_meta||{}).exportado;
+  $("#notaClub").innerHTML = `Pax por <b>fecha de visita</b> (incluye lo ya vendido para fechas futuras del rango). Total del club = <b>Cover Manager</b> (transporte al club, todas las fuentes) + <b>Palco</b>. Las reservas de WhatsApp del Front están dentro de Cover, por eso se reparten por su origen y no se suman aparte; "Reservas de Cover sin registro en el Front" es lo que Cover tiene y el Front no registró. Palco Call center no se suma: son ventas del Front ya registradas en Cover. Digital = Instagram, Página Web, TikTok y ChatGPT, más las compras en línea de Palco.${B>lim?` <b>Cover solo llega hasta el ${etiqFecha(lim)}</b>: los días posteriores no tienen total del club.`:""}${exp?` Exportación de Cover: ${exp}.`:""}`;
+}
 function renderMeta(){
   // Meta del mes en curso (config/metas_pax.csv): pax de pasadías DIGITALES por FECHA DE VISITA.
   // WhatsApp IG + Web (front, FECHA INGRESO RESERVA) + Palco (pax GA4, FOR TWO = 2; sin fecha de visita -> se usa la fecha de compra).
@@ -2176,7 +2214,7 @@ function render(){
   if(prod){ const sp = inversionSinProducto(A,B); avisoProd = ` · <span class="chip amar">Producto: ${prod}</span> Inversión excluida por no tener producto identificable (marca / mixta): Meta ${money(sp.meta)}, Google ${money(sp.goo)}. Los <b>leads</b> se muestran totales: el front no los separa por producto.`; }
   $("#periodo").innerHTML = `Periodo: <b>${A}</b> a <b>${B}</b> · Comparación: ${CA} a ${CB}${avisoProd}${avisoRegistro(A,B,x.leadsTot)}${avisoAprox(x)}`;
   if(DIR) renderInvMes();
-  renderComoVamos(); renderMeta(); renderLlegadas(); renderResumen(x,y); renderKPIs(x,y); insights(x,y); renderTendencia(); renderMix(x); renderOrigen(x,y);
+  renderComoVamos(); renderMeta(); renderClub(); renderLlegadas(); renderResumen(x,y); renderKPIs(x,y); insights(x,y); renderTendencia(); renderMix(x); renderOrigen(x,y);
   const activa = document.querySelector("#nav a.on").dataset.s; if(activa!=="resumen") renderSeccion(activa);
 }
 (function init(){
