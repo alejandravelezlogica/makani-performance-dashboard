@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
-<script src="data.js?v=20261223093329"></script>
+<script src="data.js?v=20261223164512"></script>
 <style>
 /* Identidad Makani Luxury Wanderlust (makaniluxury.com): dorado, arena, crema, gris carbón y verde agua.
    Títulos: Jost (sustituto web de Saveur Sans, la tipografía de títulos de la marca). Texto: Raleway (tipografía de la marca). */
@@ -713,7 +713,7 @@ function aplicarProducto(){
   ADM = ADM_ALL.filter(r=>ADS[r.a] && okM(ADS[r.a].c));
   // Leads: el front no los separa por producto -> se mantienen totales. Reservas y venta: solo del producto.
   const porFecha = new Map(FRONTP.filter(r=>r.producto===p).map(r=>[r.fecha,r]));
-  const RV = ["res_ig","res_web","res_ref","res_otro","venta_ig","venta_web","venta_ref","venta_otro","pax","pax_ig","pax_web","pax_ref","pax_otro"];
+  const RV = ["res_ig","res_web","res_otd","res_ref","res_otro","venta_ig","venta_web","venta_otd","venta_ref","venta_otro","pax","pax_ig","pax_web","pax_otd","pax_ref","pax_otro"];
   FRONT = FRONT_ALL.map(r=>{ const o={...r}; const q=porFecha.get(r.fecha); RV.forEach(k=>o[k]= q ? q[k] : 0); return o; });
 }
 function inversionSinProducto(a,b){
@@ -748,7 +748,7 @@ const mesesDe = (a,b) => { const out=new Set(); let d=toD(a.slice(0,7)+"-01"); c
 
 // --- agregaciones ---
 function sumar(rows, campos){ const o={}; campos.forEach(c=>o[c]=0); rows.forEach(r=>campos.forEach(c=>o[c]+= +r[c]||0)); return o; }
-const CF = ["leads_ig","leads_web","leads_ref","leads_aprox","res_ig","res_web","res_ref","res_otro","venta_ig","venta_web","venta_ref","venta_otro","pax","pax_ig","pax_web","pax_ref","pax_otro"];
+const CF = ["leads_ig","leads_web","leads_ref","leads_aprox","res_ig","res_web","res_otd","res_ref","res_otro","venta_ig","venta_web","venta_otd","venta_ref","venta_otro","pax","pax_ig","pax_web","pax_otd","pax_ref","pax_otro"];
 const CM = ["gasto","impresiones","clics_enlace","conversaciones","primera_respuesta","mensaje_2","mensaje_3","bloqueos","compras_web","valor_compras_web","vistas_landing","video_thruplay"];
 const CG = ["costo","clics","impresiones","conversiones","valor"];
 function agregado(a,b){
@@ -760,10 +760,10 @@ function agregado(a,b){
   // 380 leads = 309 IG + 58 Web + 13 referidos y no cuadraba). leadsTot (con referidos) solo para el aviso de registro.
   const leads = f.leads_ig+f.leads_web, leadsTot = leads + f.leads_ref;
   // Digital = canales donde actúa la pauta (IG + Web). Referidos y otros orígenes quedan fuera.
-  const resDig = f.res_ig+f.res_web;
-  const ventaDig = f.venta_ig+f.venta_web;
-  const resTot = f.res_ig+f.res_web+f.res_ref+f.res_otro;
-  const venta = f.venta_ig+f.venta_web+f.venta_ref+f.venta_otro;
+  const resDig = f.res_ig+f.res_web+f.res_otd;
+  const ventaDig = f.venta_ig+f.venta_web+f.venta_otd;
+  const resTot = f.res_ig+f.res_web+f.res_otd+f.res_ref+f.res_otro;
+  const venta = f.venta_ig+f.venta_web+f.venta_otd+f.venta_ref+f.venta_otro;
   const inv = m.gasto + g.costo;
   const prodSel = $("#producto").value;
   const crs = crsRango(a,b);
@@ -771,7 +771,7 @@ function agregado(a,b){
   if(prodSel!=="Villas") ONLP.filter(r=>enRango(r.fecha,a,b)).forEach(r=>{ onl.c+=r.compras; onl.v+=r.ingresos; onl.t+=r.pax||0; });
   const crsPauta = {r: crs.google.r + crs.meta.r, v: crs.google.v + crs.meta.v};
   // DIGITAL = Instagram + Página Web, lleguen por WhatsApp (front), CRS (villas) o Palco (pasadías). Lo demás no entra.
-  const resDigT = resDig + crs.tot.r + onl.c, ventaDigT = ventaDig + crs.tot.v + onl.v, paxDig = f.pax_ig + f.pax_web + crs.tot.p + onl.t;
+  const resDigT = resDig + crs.tot.r + onl.c, ventaDigT = ventaDig + crs.tot.v + onl.v, paxDig = f.pax_ig + f.pax_web + f.pax_otd + crs.tot.p + onl.t;
   return {f,m,g,frontCubre,leads,leadsTot,inv,crs,onl,crsPauta,
     resDig: resDigT, ventaDig: ventaDigT, paxDig, resTot: resTot + crs.tot.r + onl.c, venta: venta + crs.tot.v + onl.v,
     reservas: resTot + crs.tot.r + onl.c, cpResTot: div(inv,resTot + crs.tot.r + onl.c), roasTot: div(venta + crs.tot.v + onl.v,inv),
@@ -865,7 +865,7 @@ function serie(a,b){
   META.forEach(r=>{ if(enRango(r.fecha,a,b)) get(clave(r.fecha)).meta += r.gasto; });
   GOO.forEach(r=>{ if(enRango(r.fecha,a,b)) get(clave(r.fecha)).goo += r.costo; });
   // Solo DIGITAL: WhatsApp IG + Web (front) + CRS (villas) + Palco (pasadías)
-  FRONT.forEach(r=>{ if(enRango(r.fecha,a,b)){ const o=get(clave(r.fecha)); o.leads += r.leads_ig+r.leads_web; o.res += r.res_ig+r.res_web; o.venta += r.venta_ig+r.venta_web; o.pax += r.pax_ig+r.pax_web; } });
+  FRONT.forEach(r=>{ if(enRango(r.fecha,a,b)){ const o=get(clave(r.fecha)); o.leads += r.leads_ig+r.leads_web; o.res += r.res_ig+r.res_web+r.res_otd; o.venta += r.venta_ig+r.venta_web+r.venta_otd; o.pax += r.pax_ig+r.pax_web+r.pax_otd; } });
   if($("#producto").value!=="Pasadías") CRSA.forEach(r=>{ if(enRango(r.fecha,a,b)){ const o=get(clave(r.fecha)); o.res += r.reservas; o.venta += r.venta; o.pax += r.pax||0; } });
   if($("#producto").value!=="Villas") ONLP.forEach(r=>{ if(enRango(r.fecha,a,b)){ const o=get(clave(r.fecha)); o.res += r.compras; o.venta += r.ingresos; o.pax += r.pax||0; } });
   return {semanal, k:[...mp.keys()].sort(), mp};
@@ -897,9 +897,9 @@ function renderMix(x){
     series:[{type:"pie",radius:["45%","72%"],data,label:{formatter:"{b}\n{d}%",fontSize:11}}]}, true);
 }
 function renderOrigen(x,y){
-  const cats = ["IG","Web","Referidos","Otros orígenes"];
-  const r1=[x.f.res_ig,x.f.res_web,x.f.res_ref,x.f.res_otro], r0=[y.f.res_ig,y.f.res_web,y.f.res_ref,y.f.res_otro];
-  const v1=[x.f.venta_ig,x.f.venta_web,x.f.venta_ref,x.f.venta_otro];
+  const cats = ["IG","Web","TikTok / ChatGPT","Referidos","Otros orígenes"];
+  const r1=[x.f.res_ig,x.f.res_web,x.f.res_otd,x.f.res_ref,x.f.res_otro], r0=[y.f.res_ig,y.f.res_web,y.f.res_otd,y.f.res_ref,y.f.res_otro];
+  const v1=[x.f.venta_ig,x.f.venta_web,x.f.venta_otd,x.f.venta_ref,x.f.venta_otro];
   chart("chOrigen").setOption({...base, legend:{top:0}, xAxis:{type:"category",data:cats},
     yAxis:[{type:"value",name:"Reservas"},{type:"value",name:"Venta",axisLabel:{formatter:v=>money(v)},splitLine:{show:false}}],
     series:[{name:"Reservas",type:"bar",data:r1,itemStyle:{color:C.ocean}},
@@ -941,11 +941,13 @@ function cvDatos(a, b, aprox=false){
   else ONLP.filter(r=>enRango(r.fecha,a,b)).forEach(r=>{ const o=out["Pasadías"].sin_identificar; o.pax+=r.pax||0; o.venta+=r.ingresos; });
   // WhatsApp del front. Medida: sin identificar. Aprox: Instagram -> Meta Ads (supuesto); Página Web -> clics de GA4
   FRONTP.filter(r=>enRango(r.fecha,a,b)).forEach(r=>{ const o=out[r.producto]; if(!o) return;
-    if(!aprox){ o.sin_identificar.pax+=(r.pax_ig||0)+(r.pax_web||0); o.sin_identificar.venta+=r.venta_ig+r.venta_web; return; }
+    if(!aprox){ o.sin_identificar.pax+=(r.pax_ig||0)+(r.pax_web||0)+(r.pax_otd||0); o.sin_identificar.venta+=r.venta_ig+r.venta_web+(r.venta_otd||0); return; }
+    // TikTok / ChatGPT: sin campaña identificable -> orgánico en la aproximada
+    o.organico.pax+=r.pax_otd||0; o.organico.venta+=r.venta_otd||0;
     o.meta.pax+=r.pax_ig||0; o.meta.venta+=r.venta_ig; o.meta.aprox+=r.venta_ig;
     repartir(o, "web", r.producto, r.fecha, r.pax_web||0, r.venta_web); });
-  out.compl = FRONT_ALL.filter(r=>enRango(r.fecha,a,b)).reduce((s_,r)=>s_+r.venta_ig+r.venta_web,0)
-            - FRONTP.filter(r=>enRango(r.fecha,a,b)).reduce((s_,r)=>s_+r.venta_ig+r.venta_web,0);
+  out.compl = FRONT_ALL.filter(r=>enRango(r.fecha,a,b)).reduce((s_,r)=>s_+r.venta_ig+r.venta_web+(r.venta_otd||0),0)
+            - FRONTP.filter(r=>enRango(r.fecha,a,b)).reduce((s_,r)=>s_+r.venta_ig+r.venta_web+(r.venta_otd||0),0);
   return out;
 }
 const TXC = T(D.ga4_tx_campana);
@@ -1081,7 +1083,7 @@ function porProducto(a,b){
   META_ALL.filter(r=>enRango(r.fecha,a,b)).forEach(r=>out[k(MCAMP[r.c].producto)].inv += r.gasto);
   GOO_ALL.filter(r=>enRango(r.fecha,a,b)).forEach(r=>out[k(GCAMP[r.c].producto)].inv += r.costo);
   // Solo DIGITAL: WhatsApp IG + Web (front), CRS -> Villas, Palco -> Pasadías
-  FRONTP.filter(r=>enRango(r.fecha,a,b)).forEach(r=>{ const o=out[r.producto]; if(!o) return; o.res += r.res_ig+r.res_web; o.venta += r.venta_ig+r.venta_web; o.pax += (r.pax_ig||0)+(r.pax_web||0); });
+  FRONTP.filter(r=>enRango(r.fecha,a,b)).forEach(r=>{ const o=out[r.producto]; if(!o) return; o.res += r.res_ig+r.res_web+(r.res_otd||0); o.venta += r.venta_ig+r.venta_web+(r.venta_otd||0); o.pax += (r.pax_ig||0)+(r.pax_web||0)+(r.pax_otd||0); });
   CRSA.filter(r=>enRango(r.fecha,a,b)).forEach(r=>{ const o=out["Villas"]; o.res += r.reservas; o.venta += r.venta; o.pax += r.pax||0; });
   ONLP.filter(r=>enRango(r.fecha,a,b)).forEach(r=>{ const o=out["Pasadías"]; o.res += r.compras; o.venta += r.ingresos; o.pax += r.pax||0; });
   return out;
@@ -1111,8 +1113,8 @@ function renderResumen(x, y){
   const t = (lbl, val, d, que, spark) => `<div class="t"><div class="lbl">${lbl}</div><div class="val">${val}</div><div class="cmp">${d}</div><div class="que">${que}</div>${spark}</div>`;
   const kb = $("#kpisBig"); if(kb) kb.innerHTML = [
     t("Inversión en pauta", money(x.inv), delta(x.inv,y.inv,false,false,true), `Meta ${money(x.m.gasto)} · Google ${money(x.g.costo)}`, sparkline(inv, C.sea)),
-    t("Reservas digitales", fmt(x.resDig), delta(x.resDig,y.resDig,false,sf), `WhatsApp IG ${fmt(x.f.res_ig)} · WhatsApp Web ${fmt(x.f.res_web)} · CRS ${fmt(x.crs.tot.r)} · Palco ${fmt(x.onl.c)}`, sparkline(res, C.char)),
-    t("Pax digitales", fmt(x.paxDig), delta(x.paxDig,y.paxDig,false,sf), `WhatsApp IG ${fmt(x.f.pax_ig)} · WhatsApp Web ${fmt(x.f.pax_web)} · CRS ${fmt(x.crs.tot.p)} · Palco ${fmt(x.onl.t)}`, sparkline(paxS, C.char)),
+    t("Reservas digitales", fmt(x.resDig), delta(x.resDig,y.resDig,false,sf), `WhatsApp IG ${fmt(x.f.res_ig)} · WhatsApp Web ${fmt(x.f.res_web)} · TikTok/ChatGPT ${fmt(x.f.res_otd)} · CRS ${fmt(x.crs.tot.r)} · Palco ${fmt(x.onl.c)}`, sparkline(res, C.char)),
+    t("Pax digitales", fmt(x.paxDig), delta(x.paxDig,y.paxDig,false,sf), `WhatsApp IG ${fmt(x.f.pax_ig)} · WhatsApp Web ${fmt(x.f.pax_web)} · TikTok/ChatGPT ${fmt(x.f.pax_otd)} · CRS ${fmt(x.crs.tot.p)} · Palco ${fmt(x.onl.t)}`, sparkline(paxS, C.char)),
     t("Venta digital sin IVA", money(x.ventaDig), delta(x.ventaDig,y.ventaDig,false,sf), `Retorno combinado ${x.roas==null?"—":fmt(x.roas,DIR?0:1)+"x"} (venta digital total ÷ inversión)`, sparkline(ven, C.pos)),
     t("Costo de pauta por reserva", money(x.cpRes), delta(x.cpRes,y.cpRes,true,sf), ($("#producto").value ? `Inversión de campañas de ${$("#producto").value} ÷ reservas digitales` : "Inversión total (incluye marca) ÷ reservas digitales"), sparkline(inv.map((v,i)=>res[i]?v/res[i]:null), C.blood)),
     t("Costo de pauta por pax", money(x.cpPax), delta(x.cpPax,y.cpPax,true,sf), ($("#producto").value ? `Inversión de campañas de ${$("#producto").value} ÷ pax digitales` : "Inversión total (incluye marca) ÷ pax digitales"), sparkline(inv.map((v,i)=>paxS[i]?v/paxS[i]:null), C.blood)),
@@ -1271,7 +1273,7 @@ function renderKpisPrincipales(){
   const prod = $("#producto").value;
   const k2 = cubosPeriodo(A, B, "#agrCac");
   const inv = sumaPorFecha([...META.map(r=>({fecha:r.fecha,v:r.gasto})), ...GOO.map(r=>({fecha:r.fecha,v:r.costo}))], r=>r.v);
-  const pax = sumaPorFecha([...FRONT.map(r=>({fecha:r.fecha,v:(r.pax_ig||0)+(r.pax_web||0)})),
+  const pax = sumaPorFecha([...FRONT.map(r=>({fecha:r.fecha,v:(r.pax_ig||0)+(r.pax_web||0)+(r.pax_otd||0)})),
                             ...(prod!=="Pasadías" ? CRSA.map(r=>({fecha:r.fecha,v:r.pax||0})) : []),
                             ...(prod!=="Villas" ? ONLP.map(r=>({fecha:r.fecha,v:r.pax||0})) : [])], r=>r.v);
   const ti = tot(inv), tp = tot(pax); TOT.cac = {inv:ti, pax:tp};
@@ -1293,9 +1295,9 @@ function renderEvolDig(){
   const prod = $("#producto").value, met = ($("#metDig button.on")||{}).dataset?.m || "pax";
   const k = cubosPeriodo(A, B, "#agrDig");
   const val = {
-    pax: [FRONT.map(r=>({fecha:r.fecha, v:(r.pax_ig||0)+(r.pax_web||0)})), CRSA.map(r=>({fecha:r.fecha, v:r.pax||0})), ONLP.map(r=>({fecha:r.fecha, v:r.pax||0}))],
-    venta: [FRONT.map(r=>({fecha:r.fecha, v:(r.venta_ig||0)+(r.venta_web||0)})), CRSA.map(r=>({fecha:r.fecha, v:r.venta||0})), ONLP.map(r=>({fecha:r.fecha, v:r.ingresos||0}))],
-    reservas: [FRONT.map(r=>({fecha:r.fecha, v:(r.res_ig||0)+(r.res_web||0)})), CRSA.map(r=>({fecha:r.fecha, v:r.reservas||0})), ONLP.map(r=>({fecha:r.fecha, v:r.compras||0}))],
+    pax: [FRONT.map(r=>({fecha:r.fecha, v:(r.pax_ig||0)+(r.pax_web||0)+(r.pax_otd||0)})), CRSA.map(r=>({fecha:r.fecha, v:r.pax||0})), ONLP.map(r=>({fecha:r.fecha, v:r.pax||0}))],
+    venta: [FRONT.map(r=>({fecha:r.fecha, v:(r.venta_ig||0)+(r.venta_web||0)+(r.venta_otd||0)})), CRSA.map(r=>({fecha:r.fecha, v:r.venta||0})), ONLP.map(r=>({fecha:r.fecha, v:r.ingresos||0}))],
+    reservas: [FRONT.map(r=>({fecha:r.fecha, v:(r.res_ig||0)+(r.res_web||0)+(r.res_otd||0)})), CRSA.map(r=>({fecha:r.fecha, v:r.reservas||0})), ONLP.map(r=>({fecha:r.fecha, v:r.compras||0}))],
   }[met];
   const filas = [...val[0], ...(prod!=="Pasadías" ? val[1] : []), ...(prod!=="Villas" ? val[2] : [])];
   const serie = sumaPorFecha(filas, r=>r.v);
@@ -1344,7 +1346,7 @@ function renderHoras(){
             {name:"% de 2º mensajes",type:"bar",data:porH.map(o=>tm2?div(o.m2,tm2):null),itemStyle:{color:C.ocean}}]}, true);
   // front por día de semana
   const W = Array.from({length:7},()=>({l:0,r:0,n:0}));
-  FRONT.filter(r=>enRango(r.fecha,A,B)).forEach(r=>{ const o=W[diaSem(r.fecha)]; o.l+=r.leads_ig+r.leads_web; o.r+=r.res_ig+r.res_web; o.n++; });
+  FRONT.filter(r=>enRango(r.fecha,A,B)).forEach(r=>{ const o=W[diaSem(r.fecha)]; o.l+=r.leads_ig+r.leads_web; o.r+=r.res_ig+r.res_web+(r.res_otd||0); o.n++; });
   chart("chDiaSemana").setOption({...base, legend:{top:0}, xAxis:{type:"category",data:DIAS},
     yAxis:[{type:"value",name:"Promedio diario"},{type:"value",name:"Cierre",axisLabel:{formatter:v=>fmt(v*100)+"%"},splitLine:{show:false}}],
     series:[{name:"Leads / día",type:"bar",data:W.map(o=>div(o.l,o.n)?.toFixed(1)),itemStyle:{color:C.blood}},
@@ -1711,7 +1713,7 @@ function renderMercados(){
       <td class="n" style="border-left:2px solid #4D9499" ${v(o.meta,millones(o.meta))}</td><td class="n" ${v(o.mconv,fmt(o.mconv))}</td><td class="n solo-equipo" ${v(div(o.meta,o.mconv),money(div(o.meta,o.mconv)))}</td>
       <td class="n" style="border-left:2px solid #C9A961" ${v(o.goo,millones(o.goo))}</td><td class="n" ${v(o.gclics,fmt(o.gclics))}</td><td class="n" ${v(o.gconv,fmt(o.gconv,DIR?0:1))}</td></tr>`; }).join("")}</tbody></table>` : '<div class="vacio">Sin datos de mercados en el rango.</div>';
   // Ventas por WhatsApp: el Front no registra país. Se muestran al pie para que la venta del producto no parezca cero.
-  const wa = FRONT.filter(r=>enRango(r.fecha,A,B)).reduce((t,r)=>({res:t.res+(r.res_ig||0)+(r.res_web||0), venta:t.venta+(r.venta_ig||0)+(r.venta_web||0)}), {res:0, venta:0});
+  const wa = FRONT.filter(r=>enRango(r.fecha,A,B)).reduce((t,r)=>({res:t.res+(r.res_ig||0)+(r.res_web||0)+(r.res_otd||0), venta:t.venta+(r.venta_ig||0)+(r.venta_web||0)+(r.venta_otd||0)}), {res:0, venta:0});
   const tp = $("#tablaPais table");
   if(tp && (wa.res>0 || wa.venta>=1)) tp.insertAdjacentHTML("beforeend", `<tfoot><tr class="sub"><td colspan="4"><b>Reservas por WhatsApp</b> <span class="nota">· Instagram y Web; el Front no registra el país del cliente</span></td><td class="n">${fmt(wa.res)}</td><td class="n">${millones(wa.venta)}</td><td colspan="6"></td></tr></tfoot>`);
   ordenable(tp);
@@ -1816,7 +1818,7 @@ function renderCampanas(){
   META.filter(r=>enRango(r.fecha,A,B)).forEach(r=>{ const o=CM_[r.fecha.slice(0,7)]; o.meta+=r.gasto; o.chats+=r.mensaje_2; });
   GOO.filter(r=>enRango(r.fecha,A,B)).forEach(r=>{ CM_[r.fecha.slice(0,7)].goo+=r.costo; });
   FRONT.filter(r=>enRango(r.fecha,A,B)).forEach(r=>{ const o=CM_[r.fecha.slice(0,7)]; o.lig+=r.leads_ig; o.lweb+=r.leads_web; o.rig+=r.res_ig; o.rweb+=r.res_web;
-    o.rtot+=r.res_ig+r.res_web+r.res_ref+r.res_otro; o.vig+=r.venta_ig; o.vweb+=r.venta_web; o.vtot+=r.venta_ig+r.venta_web+r.venta_ref+r.venta_otro; });
+    o.rtot+=r.res_ig+r.res_web+(r.res_otd||0)+r.res_ref+r.res_otro; o.vig+=r.venta_ig; o.vweb+=r.venta_web; o.vtot+=r.venta_ig+r.venta_web+(r.venta_otd||0)+r.venta_ref+r.venta_otro; });
   const conFront = m => m >= D.rango.front_desde.slice(0,7);
   const cpr = (inv, res, m) => conFront(m) && res>0 ? Math.round(inv/res) : null;
   chart("chCostoReserva").setOption({...base, legend:{top:0}, grid:{left:80,right:30,top:40,bottom:40},
@@ -1995,9 +1997,9 @@ function avisoRegistro(a, b, leads){
 }
 const PICK = T(D.pickup);
 // Paleta de marca Makani (carbón, verde agua, dorado, arena). Total en carbón; canales en tonos de la marca.
-const COL_PICK = {tot:"#3A3A3A", web:"#2F6E73", ig:"#C9A961", wweb:"#6FA7AB"};
-const CANALES_PICK = {"Villas":[["CRS", COL_PICK.web],["WhatsApp · Instagram", COL_PICK.ig],["WhatsApp · Web", COL_PICK.wweb]],
-                      "Pasadías":[["Palco", COL_PICK.web],["WhatsApp · Instagram", COL_PICK.ig],["WhatsApp · Web", COL_PICK.wweb]]};
+const COL_PICK = {tot:"#3A3A3A", web:"#2F6E73", ig:"#C9A961", wweb:"#6FA7AB", otd:"#9C8B6E"};
+const CANALES_PICK = {"Villas":[["CRS", COL_PICK.web],["WhatsApp · Instagram", COL_PICK.ig],["WhatsApp · Web", COL_PICK.wweb],["WhatsApp · TikTok / ChatGPT", COL_PICK.otd]],
+                      "Pasadías":[["Palco", COL_PICK.web],["WhatsApp · Instagram", COL_PICK.ig],["WhatsApp · Web", COL_PICK.wweb],["WhatsApp · TikTok / ChatGPT", COL_PICK.otd]]};
 // Periodos de agrupación (regla de la usuaria, 7-nov-2026): SIEMPRE totales, nunca promedios ni móviles.
 // Automático: hasta 92 días → día · 93 a 183 → semana (etiqueta = rango de fechas) · más → mes calendario.
 // Los extremos se recortan al rango y su etiqueta muestra las fechas reales. `selAgr` = contenedor de botones Agrupar.
@@ -2033,7 +2035,7 @@ function renderLlegadas(){
   const etiq = met==="venta" ? money : (v=>fmt(v));
   const nomMet = {reservas:"reservas", pax:"pax", venta:"venta"}[met];
   const unidad = {dia:"ese día", semana:"esa semana (de lunes a domingo)", mes:"ese mes"}[modo];
-  $("#notaLleg").innerHTML = `Cada punto es el <b>total de ${nomMet} registradas ${unidad}</b>, según la fecha en que se registró la reserva (sin importar cuándo es la visita). En "Automático": hasta 3 meses se ve por día; de 3 a 6 meses, por semana; más de 6 meses, por mes calendario. La línea oscura es el total; las demás, cada canal. <b>Solo digital</b> (Instagram + Página Web): referidos, agencias y demás orígenes no entran. <b>CRS</b> = todo el motor de reservas de villas, con o sin afiliado de pauta (el detalle por afiliado está en la tabla). <b>Palco</b> = compras en línea de pasadías (canal Internet del backoffice), sin anuladas: una compra anulada completa no cuenta y de una anulada en parte cuenta solo lo vigente; pax = tickets × personas (FOR TWO y X2 = 2; niños cuentan como pax). <b>WhatsApp · Instagram</b> y <b>WhatsApp · Web</b> = registro del Front según el origen del cliente (Instagram incluye la pauta de Meta); tiene datos hasta el ${etiqFecha(D.rango.front_hasta)}. El Front no registra nada en el CRS ni en Palco web, así que los canales se suman sin duplicados. Venta sin IVA. La columna "vs comparación" usa el periodo elegido en "Comparar con".`;
+  $("#notaLleg").innerHTML = `Cada punto es el <b>total de ${nomMet} registradas ${unidad}</b>, según la fecha en que se registró la reserva (sin importar cuándo es la visita). En "Automático": hasta 3 meses se ve por día; de 3 a 6 meses, por semana; más de 6 meses, por mes calendario. La línea oscura es el total; las demás, cada canal. <b>Solo digital</b> (Instagram, Página Web, TikTok y ChatGPT): referidos, agencias y demás orígenes no entran. <b>CRS</b> = todo el motor de reservas de villas, con o sin afiliado de pauta (el detalle por afiliado está en la tabla). <b>Palco</b> = compras en línea de pasadías (canal Internet del backoffice), sin anuladas: una compra anulada completa no cuenta y de una anulada en parte cuenta solo lo vigente; pax = tickets × personas (FOR TWO y X2 = 2; niños cuentan como pax). <b>WhatsApp · Instagram</b> y <b>WhatsApp · Web</b> = registro del Front según el origen del cliente (Instagram incluye la pauta de Meta); tiene datos hasta el ${etiqFecha(D.rango.front_hasta)}. El Front no registra nada en el CRS ni en Palco web, así que los canales se suman sin duplicados. Venta sin IVA. La columna "vs comparación" usa el periodo elegido en "Comparar con".`;
   for(const [prod, idc, idt] of [["Villas","chLlegV","totLlegV"],["Pasadías","chLlegP","totLlegP"]]){
     const canales = CANALES_PICK[prod], ser = {}, tot = {};
     canales.forEach(([c])=>{ ser[c] = cubos.map(()=>0); tot[c] = 0; });
