@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
-<script src="data.js?v=20261223170509"></script>
+<script src="data.js?v=20261223192553"></script>
 <style>
 /* Identidad Makani Luxury Wanderlust (makaniluxury.com): dorado, arena, crema, gris carbón y verde agua.
    Títulos: Jost (sustituto web de Saveur Sans, la tipografía de títulos de la marca). Texto: Raleway (tipografía de la marca). */
@@ -1056,7 +1056,7 @@ function renderComoVamos(){
     document.querySelectorAll(`#tablaCV tr.canal-dir[data-grupo="${p}"]`).forEach(x=>x.hidden=!ab);
   });
   $("#notaCV").innerHTML = DIR
-    ? `Solo canales digitales (Instagram, página web, motor de villas y Palco en línea). Venta sin IVA, por fecha de compra. Retorno = venta ÷ inversión. Haz clic en Villas o Pasadías para verlo por canal.`
+    ? `Solo canales digitales (Instagram, página web, TikTok, ChatGPT, motor de villas y Palco en línea). Venta sin IVA, por fecha de compra. Retorno = venta ÷ inversión. Haz clic en Villas o Pasadías para verlo por canal.`
       + (repMix.length ? `<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--mid)">Cómo se calcula</summary><div style="margin-top:6px">
          <p style="margin:0 0 6px">Las campañas de marca o mixtas venden los dos productos: su inversión se reparte según lo que vende cada una.</p>
          <ul style="margin:0 0 6px;padding-left:18px">${[...repMix].sort((a,b)=>b.inv-a.inv).slice(0,6).map(x=>`<li>${x.nombre}: ${pct(x.villas)} a villas (${millones(x.inv)})</li>`).join("")}${repMix.length>6?`<li>${repMix.length-6} campañas más, con menos inversión</li>`:""}</ul>
@@ -2174,7 +2174,7 @@ function renderMeta(){
       <div class="marca" style="left:${wHoy}%" title="al ${etiqFin} deberíamos ir en ${fmt(esperado)} pax"></div>
     </div>
     <div class="meta-escala"><span><b style="color:${C.ocean}">■</b> ya vinieron ${fmt(hecho)} &nbsp; <b style="color:${C.ocean};opacity:.4">■</b> reservados para venir ${fmt(waFuturo)} &nbsp; <b style="color:var(--char)">|</b> al ${etiqFin} deberíamos ir en ${fmt(esperado)}</span><span>meta ${fmt(meta)}</span></div>
-    <div class="nota" style="margin-top:14px">Cómo se cuenta: un pax suma a la meta el día que visita Makani, no el día que compra. Digital = clientes que llegan por Instagram o la página web: por WhatsApp (${fmt(wa)} pax) o comprando en línea en Palco (${fmt(pl)} pax). La meta diaria es un promedio simple (${fmt(meta)} ÷ ${diasMes} días). Datos hasta el ${etiqFin} (fecha final del filtro, o el último día registrado por el Front si es anterior). Cambia con el filtro de fechas.</div></div>`;
+    <div class="nota" style="margin-top:14px">Cómo se cuenta: un pax suma a la meta el día que visita Makani, no el día que compra. Digital = clientes que llegan por Instagram, la página web, TikTok o ChatGPT: por WhatsApp (${fmt(wa)} pax) o comprando en línea en Palco (${fmt(pl)} pax). La meta diaria es un promedio simple (${fmt(meta)} ÷ ${diasMes} días). Datos hasta el ${etiqFin} (fecha final del filtro, o el último día registrado por el Front si es anterior). Cambia con el filtro de fechas.</div></div>`;
 }
 // Inversión vs presupuesto aprobado (config/presupuesto_aprobado.csv). Obedece el filtro (pedido 1-dic-2026):
 // mes = el de la fecha "hasta" del filtro; invertido = rango filtrado dentro de ese mes.
