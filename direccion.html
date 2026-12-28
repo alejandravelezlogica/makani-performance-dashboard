@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
-<script src="data.js?v=20261228175650"></script>
+<script src="data.js?v=20261228180100"></script>
 <style>
 /* Identidad Makani Luxury Wanderlust (makaniluxury.com): dorado, arena, crema, gris carbón y verde agua.
    Títulos: Jost (sustituto web de Saveur Sans, la tipografía de títulos de la marca). Texto: Raleway (tipografía de la marca). */
@@ -2211,7 +2211,7 @@ function renderCalendario(){
         <div class="fila"><span class="p">${sun}${fmt(100*oc)}%</span><span>${fmt(pax)}/${cupo.pax}</span><span>${fmt(res)}/${cupo.reservas}</span></div>
         <div class="fila2 fuentes" title="INF Leads (Front) + Palco${paxCru?" + cruceros":""} = total"><span>INF ${fmt(paxInf)}</span><span>Palco ${fmt(paxPalco)}</span>${paxCru?`<span>Cru ${fmt(paxCru)}</span>`:""}<span><b>Tot ${fmt(pax)}</b></span></div>
         <div class="fila2"><span>Digital</span><span>${fmt(dig)} pax</span><span>${pax?pct(dig/pax,0):"—"}</span></div>
-        <div class="dy" title="Año pasado al mismo corte (STLY)">AP: ${fmt(ly)} pax${ly?` <span style="color:${pax>=ly?"#7fd18b":"#ff8a8a"}">${pax>=ly?"▲":"▼"} ${fmt(Math.abs(100*(pax/ly-1)))}%</span>`:""}</div>
+        <div class="dy" title="Pax vendidos para esta misma fecha del año pasado, con las ventas hechas hasta el mismo día del año pasado">Año pasado: ${fmt(ly)}${ly?` <span style="color:${pax>=ly?"#7fd18b":"#ff8a8a"}">${pax>=ly?"▲":"▼"} ${fmt(Math.abs(100*(pax/ly-1)))}%</span>`:""}</div>
         ${r.daymer_total_pasadias!=null?`<div class="dy">Daymer: ${fmt(r.daymer_total_pasadias)} pasadías${r.daymer_eventos?` · ${fmt(r.daymer_eventos)} eventos`:""}</div>`:""}
       </td>`;
       d.setDate(d.getDate()+1);
@@ -2225,7 +2225,7 @@ function renderCalendario(){
   const mover = n => { const x = new Date(yy,mm-1+n,1); CAL_MES = x.toLocaleDateString("en-CA").slice(0,7); renderCalendario(); };
   $("#calPrev").onclick = () => mover(-1); $("#calNext").onclick = () => mover(1);
   const dm = D.daymer_meta;
-  $("#notaCal").innerHTML = `Como el calendario de Cover Manager, pero con <b>el total del club</b>: reservas de pasadía del Front + Palco (en línea, agencias y taquilla) + cruceros, por fecha de visita. Incluye lo ya vendido para fechas futuras. El % es pax ÷ cupo diario (${cupo.pax} pax; ${cupo.reservas} reservas). Segunda fila: de dónde salen los pax, <b>INF</b> = INF Leads (registro del Front: WhatsApp y asesoras) + <b>Palco</b> (en línea, agencias y taquilla) + <b>Cru</b> = cruceros (Cover, solo los días que hay) = <b>Tot</b>. Cover Manager no se suma (incluye personas que no pagan); su número aparece al pasar el cursor, para compararlo con su pantalla. Tercera fila: pax digitales (Instagram, Página Web, TikTok, ChatGPT y Palco en línea). En los días con informe de Daymer se muestra lo que facturó, como control; los eventos no están en el total. Por día la cifra puede diferir de Daymer (cambios de fecha, no-shows); por mes queda a ±3 %. <b>AP</b> = año pasado al mismo corte: pax vendidos para la misma fecha del año anterior con las ventas registradas hasta el mismo día del año anterior (STLY; desde sep-2026). Pasa el cursor sobre un día para ver el detalle.${dm?` Último informe de Daymer: ${etiqFecha(dm.ultimo)}.`:""}`;
+  $("#notaCal").innerHTML = `Como el calendario de Cover Manager, pero con <b>el total del club</b>: reservas de pasadía del Front + Palco (en línea, agencias y taquilla) + cruceros, por fecha de visita. Incluye lo ya vendido para fechas futuras. El % es pax ÷ cupo diario (${cupo.pax} pax; ${cupo.reservas} reservas). Segunda fila: de dónde salen los pax, <b>INF</b> = INF Leads (registro del Front: WhatsApp y asesoras) + <b>Palco</b> (en línea, agencias y taquilla) + <b>Cru</b> = cruceros (Cover, solo los días que hay) = <b>Tot</b>. Cover Manager no se suma (incluye personas que no pagan); su número aparece al pasar el cursor, para compararlo con su pantalla. Tercera fila: pax digitales (Instagram, Página Web, TikTok, ChatGPT y Palco en línea). En los días con informe de Daymer se muestra lo que facturó, como control; los eventos no están en el total. Por día la cifra puede diferir de Daymer (cambios de fecha, no-shows); por mes queda a ±3 %. <b>Año pasado</b> = pax vendidos para la misma fecha del año anterior con las ventas registradas hasta el mismo día del año anterior (STLY; desde sep-2026). Pasa el cursor sobre un día para ver el detalle.${dm?` Último informe de Daymer: ${etiqFecha(dm.ultimo)}.`:""}`;
 }
 function renderMeta(){
   // Meta del mes en curso (config/metas_pax.csv): pax de pasadías DIGITALES por FECHA DE VISITA.
