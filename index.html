@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
-<script src="data.js?v=20261228180705"></script>
+<script src="data.js?v=20261228181232"></script>
 <style>
 /* Identidad Makani Luxury Wanderlust (makaniluxury.com): dorado, arena, crema, gris carbón y verde agua.
    Títulos: Jost (sustituto web de Saveur Sans, la tipografía de títulos de la marca). Texto: Raleway (tipografía de la marca). */
@@ -371,13 +371,13 @@ body[data-vista="direccion"] .grid2:has(> .solo-equipo):not(:has(> .solo-direcci
   <a class="solo-equipo" data-s="horas">Días y horas</a>
   <a class="solo-equipo" data-s="segmentos">Segmentos y desperdicio</a>
   <a class="solo-equipo" data-s="calculadora">Calculadora</a>
-  <a class="solo-equipo" data-s="club">Total del club</a>
-  <a data-s="calendario">Calendario del club</a>
   <a data-s="mercados">Mercados</a>
   <a data-s="campanas">Campañas</a>
   <a class="solo-equipo" data-s="presupuesto">Presupuesto óptimo</a>
   <a data-s="creativos">Creativos</a>
   <a class="solo-equipo" data-s="notas">Metodología</a>
+  <a data-s="calendario">Calendario del club</a>
+  <a data-s="club">Total del club</a>
 </nav>
 <main>
   <div class="periodo" id="periodo"></div>
@@ -2135,15 +2135,15 @@ document.querySelectorAll("#agrLleg button").forEach(b=>b.onclick=()=>{ document
 const CLUB = T(D.total_club);
 const CLUB_FILAS = [
   ["dig", "Digital", null],
-  ["digital_wa", "WhatsApp · Instagram, Página Web, TikTok y ChatGPT (INF Leads)", "dig"],
+  ["digital_wa", "WhatsApp · Instagram, Página Web, TikTok y ChatGPT (Front)", "dig"],
   ["digital_palco", "Compras en línea (Palco Internet)", "dig"],
   ["otr", "Otros segmentos", null],
-  ["referidos", "Referidos y socios (INF Leads)", "otr"],
-  ["agencias", "Agencias (INF Leads)", "otr"],
-  ["conserjes", "Conserjes de hoteles (INF Leads)", "otr"],
-  ["ya_visitaron", "Ya nos visitaron (INF Leads)", "otr"],
-  ["klm", "Tripulantes KLM (INF Leads)", "otr"],
-  ["otros_front", "Otros orígenes (INF Leads)", "otr"],
+  ["referidos", "Referidos y socios (Front)", "otr"],
+  ["agencias", "Agencias (Front)", "otr"],
+  ["conserjes", "Conserjes de hoteles (Front)", "otr"],
+  ["ya_visitaron", "Ya nos visitaron (Front)", "otr"],
+  ["klm", "Tripulantes KLM (Front)", "otr"],
+  ["otros_front", "Otros orígenes (Front)", "otr"],
   ["palco_otros", "Agencias y taquilla (Palco)", "otr"],
   ["cruceros", "Cruceros (Cover)", "otr"]];
 function controlDaymer(a,b){
@@ -2163,8 +2163,8 @@ function renderClub(){
   CLUB.filter(r=>enRango(r.fecha,A,B)).forEach(r=>{ CLUB_FILAS.forEach(([k,,g])=>{ if(g){ s[k]+=r[k+"_stly"]||0; s[g]+=r[k+"_stly"]||0; } }); s.total+=r.total_stly||0; });
   const sinS = s.total<=0;
   // Por fuente: Palco (en línea, agencias y taquilla) + Cover (reservas del Front y cruceros) = total
-  x.palco = x.digital_palco + x.palco_otros; x.inf = x.total - x.palco - x.cruceros;
-  s.palco = s.digital_palco + s.palco_otros; s.inf = s.total - s.palco - s.cruceros;
+  x.palco = x.digital_palco + x.palco_otros; x.cover = x.total - x.palco;
+  s.palco = s.digital_palco + s.palco_otros; s.cover = s.total - s.palco;
   const celdas = (k, neg) => `<td class="n">${neg?`<b>${fmt(x[k])}</b>`:fmt(x[k])}</td><td class="n">${pct(x.total?x[k]/x.total:null)}</td>
       <td class="n" style="border-left:2px solid var(--sand)">${sinS?"—":fmt(s[k])}</td><td class="n">${sinS?"—":pct(s.total?s[k]/s.total:null)}</td><td class="n">${delta(x[k],s[k],false,sinS)}</td>`;
   const fila = ([k,lbl,g]) => { const sub = !g;
@@ -2181,11 +2181,10 @@ function renderClub(){
   $("#tablaClub").innerHTML = `<table class="cv"><thead><tr><th>Segmento</th><th class="n">Pax</th><th class="n">% del total</th><th class="n" style="border-left:2px solid var(--sand)">Mismo corte año pasado</th><th class="n">% año pasado</th><th class="n">Var. vs año pasado</th></tr></thead><tbody>
     ${CLUB_FILAS.map(fila).join("")}
     <tr class="tot"><td>Total de pasadías del club</td>${celdas("total", true)}</tr>
-    <tr class="sub"><td>↳ INF Leads (registro del Front)</td>${celdas("inf")}</tr>
     <tr class="sub"><td>↳ Palco (en línea, agencias y taquilla)</td>${celdas("palco")}</tr>
-    <tr class="sub"><td>↳ Cruceros (Cover)</td>${celdas("cruceros")}</tr>
+    <tr class="sub"><td>↳ Cover (reservas del Front y cruceros)</td>${celdas("cover")}</tr>
     ${filaCtl}${filaEv}</tbody></table>`;
-  $("#notaClub").innerHTML = `Pax por <b>fecha de visita</b> (incluye lo ya vendido para fechas futuras del rango). <b>Total = reservas de pasadía del Front + Palco (Internet, agencias y taquilla) + cruceros de Cover.</b> Con esta regla el total queda a ±3 % del informe diario de Daymer por mes (validado en noviembre y diciembre de 2026); por día la diferencia puede ser mayor por cambios de fecha y no-shows. Cover no se suma: cuenta personas que no pagan, no tiene las compras en línea de Palco y casi no tiene los eventos. Palco Call center no se suma: son ventas del Front. Los eventos van aparte, solo con la cifra de Daymer. Digital = Instagram, Página Web, TikTok y ChatGPT, más las compras en línea de Palco. <b>Mismo corte año pasado (STLY)</b>: lo que había vendido para las mismas fechas del año anterior con las ventas registradas hasta el ${D.club_corte?etiqFecha(D.club_corte.replace(/^\d{4}/, y=>String(+y-1))):"mismo día"} (fecha de registro del Front, de compra de Palco y de alta del crucero). Por fuente: INF Leads (registro del Front) + Palco (en línea, agencias y taquilla) + cruceros (Cover) = total. Lo que las asesoras registran en los dos sistemas se cuenta una vez: las ventas de WhatsApp que pasan por Palco Call center, desde INF Leads; las compras en línea que anotan en INF Leads con origen "Palco", desde Palco. Esta tabla usa solo el rango "desde–hasta" del filtro; el periodo de comparación del filtro no se usa aquí. El STLY empieza en sep-2026, porque el Front registra desde sep-2025.${dm?` Último informe de Daymer: ${etiqFecha(dm.ultimo)} (acumulado del mes: ${fmt(dm.total_mes)} pasadías).`:""}`;
+  $("#notaClub").innerHTML = `Pax por <b>fecha de visita</b> (incluye lo ya vendido para fechas futuras del rango). <b>Total = reservas de pasadía del Front + Palco (Internet, agencias y taquilla) + cruceros de Cover.</b> Con esta regla el total queda a ±3 % del informe diario de Daymer por mes (validado en noviembre y diciembre de 2026); por día la diferencia puede ser mayor por cambios de fecha y no-shows. Cover no se suma: cuenta personas que no pagan, no tiene las compras en línea de Palco y casi no tiene los eventos. Palco Call center no se suma: son ventas del Front. Los eventos van aparte, solo con la cifra de Daymer. Digital = Instagram, Página Web, TikTok y ChatGPT, más las compras en línea de Palco. <b>Mismo corte año pasado (STLY)</b>: lo que había vendido para las mismas fechas del año anterior con las ventas registradas hasta el ${D.club_corte?etiqFecha(D.club_corte.replace(/^\d{4}/, y=>String(+y-1))):"mismo día"} (fecha de registro del Front, de compra de Palco y de alta del crucero). Por fuente: Palco (en línea, agencias y taquilla) + Cover (reservas del Front y cruceros) = total. Lo que las asesoras registran en los dos sistemas se cuenta una vez: las ventas de WhatsApp que pasan por Palco Call center, desde el Front (Cover); las compras en línea que anotan en el Front con origen "Palco", desde Palco. Esta tabla usa solo el rango "desde–hasta" del filtro; el periodo de comparación del filtro no se usa aquí. El STLY empieza en sep-2026, porque el Front registra desde sep-2025.${dm?` Último informe de Daymer: ${etiqFecha(dm.ultimo)} (acumulado del mes: ${fmt(dm.total_mes)} pasadías).`:""}`;
 }
 // Calendario del club (pedido 28-dic-2026): imita el calendario de Cover Manager, con el total completo (regla Daymer).
 let CAL_MES = null;
@@ -2202,20 +2201,20 @@ function renderCalendario(){
   const ppl = `<svg width="18" height="14" viewBox="0 0 24 18" fill="#3ec46d"><circle cx="12" cy="5" r="4"/><circle cx="4.5" cy="6.5" r="3"/><circle cx="19.5" cy="6.5" r="3"/><path d="M4 18c0-4.4 3.6-7 8-7s8 2.6 8 7z"/><path d="M0 17c0-3 2-5 4.5-5 1 0 1.8.2 2.5.6C5.6 13.9 4.8 15.4 4.6 17z"/><path d="M24 17c0-3-2-5-4.5-5-1 0-1.8.2-2.5.6 1.4 1.3 2.2 2.8 2.4 4.4z"/></svg>`;
   const grid = `<svg width="15" height="13" viewBox="0 0 16 14" fill="#2f7fd8"><rect x="0" y="0" width="7" height="6" rx="1"/><rect x="9" y="0" width="7" height="6" rx="1"/><rect x="0" y="8" width="7" height="6" rx="1"/><rect x="9" y="8" width="7" height="6" rx="1"/></svg>`;
   const sun = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#f5c518" stroke-width="2.4"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>`;
-  let totP = 0, totR = 0, totD = 0, totLY = 0, totPal = 0, totInf = 0, totCru = 0, filas = "", d = new Date(start);
+  let totP = 0, totR = 0, totD = 0, totLY = 0, totPal = 0, totCov = 0, filas = "", d = new Date(start);
   while(d <= end){
     filas += "<tr>";
     for(let k=0;k<7;k++){
       const f = ymd(d), r = porFecha[f] || {}, enMes = d.getMonth()===mm-1;
       const pax = r.total||0, res = r.reservas||0, dig = (r.digital_wa||0)+(r.digital_palco||0);
-      const ly = r.total_stly||0, paxPalco = (r.digital_palco||0)+(r.palco_otros||0), paxCru = r.cruceros||0, paxInf = pax - paxPalco - paxCru;
-      if(enMes){ totP += pax; totR += res; totD += dig; totLY += ly; totPal += paxPalco; totInf += paxInf; totCru += paxCru; }
+      const ly = r.total_stly||0, paxPalco = (r.digital_palco||0)+(r.palco_otros||0), paxCover = pax - paxPalco;
+      if(enMes){ totP += pax; totR += res; totD += dig; totLY += ly; totPal += paxPalco; totCov += paxCover; }
       const oc = cupo.pax ? pax/cupo.pax : 0;
-      const tip = `${etiqFecha(f)}: ${fmt(pax)} pax en ${fmt(res)} reservas. Digital ${fmt(dig)} (WhatsApp ${fmt(r.digital_wa||0)} · Palco en línea ${fmt(r.digital_palco||0)}). Otros del Front ${fmt((r.referidos||0)+(r.agencias||0)+(r.conserjes||0)+(r.ya_visitaron||0)+(r.klm||0)+(r.otros_front||0))}. Palco agencias y taquilla ${fmt(r.palco_otros||0)}. Cruceros ${fmt(r.cruceros||0)}. INF Leads (Front) ${fmt(paxInf)} + Palco ${fmt(paxPalco)} + cruceros ${fmt(paxCru)} = ${fmt(pax)}. Cover Manager muestra ${fmt(r.cover_manager||0)} pax ese día (incluye personas que no pagan; no se usa en el total). Año pasado al mismo corte: ${fmt(ly)} pax (cruceros ${fmt(r.cruceros_stly||0)}).${r.daymer_total_pasadias!=null?` Daymer facturó ${fmt(r.daymer_total_pasadias)} pasadías${r.daymer_eventos?` y ${fmt(r.daymer_eventos)} personas de eventos`:""}.`:""}`;
+      const tip = `${etiqFecha(f)}: ${fmt(pax)} pax en ${fmt(res)} reservas. Digital ${fmt(dig)} (WhatsApp ${fmt(r.digital_wa||0)} · Palco en línea ${fmt(r.digital_palco||0)}). Otros del Front ${fmt((r.referidos||0)+(r.agencias||0)+(r.conserjes||0)+(r.ya_visitaron||0)+(r.klm||0)+(r.otros_front||0))}. Palco agencias y taquilla ${fmt(r.palco_otros||0)}. Cruceros ${fmt(r.cruceros||0)}. Palco ${fmt(paxPalco)} + Cover ${fmt(paxCover)} = ${fmt(pax)}. Cover Manager muestra ${fmt(r.cover_manager||0)} pax ese día (incluye personas que no pagan; no se usa en el total). Año pasado al mismo corte: ${fmt(ly)} pax (cruceros ${fmt(r.cruceros_stly||0)}).${r.daymer_total_pasadias!=null?` Daymer facturó ${fmt(r.daymer_total_pasadias)} pasadías${r.daymer_eventos?` y ${fmt(r.daymer_eventos)} personas de eventos`:""}.`:""}`;
       filas += `<td class="${enMes?"":"otro"}${oc>=0.3?" alto":""}" title="${tip}">
         <div class="dh"><span class="${f===hoyS?"hoy":""}">${String(d.getDate()).padStart(2,"0")}</span><span class="i" title="Pax">${ppl}</span><span class="i" title="Reservas">${grid}</span></div>
         <div class="fila"><span class="p">${sun}${fmt(100*oc)}%</span><span>${fmt(pax)}/${cupo.pax}</span><span>${fmt(res)}/${cupo.reservas}</span></div>
-        <div class="fila2 fuentes" title="INF Leads (Front) + Palco${paxCru?" + cruceros":""} = total"><span>INF ${fmt(paxInf)}</span><span>Palco ${fmt(paxPalco)}</span>${paxCru?`<span>Cru ${fmt(paxCru)}</span>`:""}<span><b>Tot ${fmt(pax)}</b></span></div>
+        <div class="fila2 fuentes"><span>Palco ${fmt(paxPalco)}</span><span>Cover ${fmt(paxCover)}</span><span><b>Total ${fmt(pax)}</b></span></div>
         <div class="fila2"><span>Digital</span><span>${fmt(dig)} pax</span><span>${pax?pct(dig/pax,0):"—"}</span></div>
         <div class="dy" title="Pax vendidos para esta misma fecha del año pasado, con las ventas hechas hasta el mismo día del año pasado">Año pasado: ${fmt(ly)}${ly?` <span style="color:${pax>=ly?"#7fd18b":"#ff8a8a"}">${pax>=ly?"▲":"▼"} ${fmt(Math.abs(100*(pax/ly-1)))}%</span>`:""}</div>
         ${r.daymer_total_pasadias!=null?`<div class="dy">Daymer: ${fmt(r.daymer_total_pasadias)} pasadías${r.daymer_eventos?` · ${fmt(r.daymer_eventos)} eventos`:""}</div>`:""}
@@ -2226,12 +2225,12 @@ function renderCalendario(){
   }
   const nom = ini.toLocaleDateString("es-CO",{month:"long",year:"numeric"}).toUpperCase();
   $("#calClub").innerHTML = `<div class="top"><div class="navm"><button id="calPrev" aria-label="Mes anterior">‹</button><span>${nom}</span><button id="calNext" aria-label="Mes siguiente">›</button></div>
-    <div class="tots"><span title="Pax del mes">${ppl} ${fmt(totP)}</span><span title="Reservas del mes">${grid} ${fmt(totR)}</span><span title="Pax del mes por fuente: INF Leads (Front) + Palco + cruceros (Cover) = Total" style="font-size:13px;color:#e9ecef;background:#3d4247;padding:4px 9px;border-radius:3px">INF Leads ${fmt(totInf)} · Palco ${fmt(totPal)} · Cruceros ${fmt(totCru)} · <b>Total ${fmt(totP)}</b></span><span title="Pax digitales del mes" style="font-size:13px;color:#c7ccd1">Digital ${fmt(totD)} (${totP?pct(totD/totP,0):"—"})</span><span title="Pax vendidos para el mismo mes del año pasado, al mismo corte" style="font-size:13px;color:#c7ccd1">Año pasado al mismo corte ${fmt(totLY)}${totLY?` <b style="color:${totP>=totLY?"#7fd18b":"#ff8a8a"}">${totP>=totLY?"▲":"▼"} ${fmt(Math.abs(100*(totP/totLY-1)))}%</b>`:""}</span></div></div>
+    <div class="tots"><span title="Pax del mes">${ppl} ${fmt(totP)}</span><span title="Reservas del mes">${grid} ${fmt(totR)}</span><span title="Pax del mes por fuente: Palco + Cover = Total" style="font-size:13px;color:#e9ecef;background:#3d4247;padding:4px 9px;border-radius:3px">Palco ${fmt(totPal)} · Cover ${fmt(totCov)} · <b>Total ${fmt(totP)}</b></span><span title="Pax digitales del mes" style="font-size:13px;color:#c7ccd1">Digital ${fmt(totD)} (${totP?pct(totD/totP,0):"—"})</span><span title="Pax vendidos para el mismo mes del año pasado, al mismo corte" style="font-size:13px;color:#c7ccd1">Año pasado al mismo corte ${fmt(totLY)}${totLY?` <b style="color:${totP>=totLY?"#7fd18b":"#ff8a8a"}">${totP>=totLY?"▲":"▼"} ${fmt(Math.abs(100*(totP/totLY-1)))}%</b>`:""}</span></div></div>
     <table><thead><tr>${["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"].map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${filas}</tbody></table>`;
   const mover = n => { const x = new Date(yy,mm-1+n,1); CAL_MES = x.toLocaleDateString("en-CA").slice(0,7); renderCalendario(); };
   $("#calPrev").onclick = () => mover(-1); $("#calNext").onclick = () => mover(1);
   const dm = D.daymer_meta;
-  $("#notaCal").innerHTML = `Como el calendario de Cover Manager, pero con <b>el total del club</b>: reservas de pasadía del Front + Palco (en línea, agencias y taquilla) + cruceros, por fecha de visita. Incluye lo ya vendido para fechas futuras. El % es pax ÷ cupo diario (${cupo.pax} pax; ${cupo.reservas} reservas). Segunda fila: de dónde salen los pax, <b>INF</b> = INF Leads (registro del Front: WhatsApp y asesoras) + <b>Palco</b> (en línea, agencias y taquilla) + <b>Cru</b> = cruceros (Cover, solo los días que hay) = <b>Tot</b>. Cover Manager no se suma (incluye personas que no pagan); su número aparece al pasar el cursor, para compararlo con su pantalla. Tercera fila: pax digitales (Instagram, Página Web, TikTok, ChatGPT y Palco en línea). En los días con informe de Daymer se muestra lo que facturó, como control; los eventos no están en el total. Por día la cifra puede diferir de Daymer (cambios de fecha, no-shows); por mes queda a ±3 %. <b>Año pasado</b> = pax vendidos para la misma fecha del año anterior con las ventas registradas hasta el mismo día del año anterior (STLY; desde sep-2026). Pasa el cursor sobre un día para ver el detalle.${dm?` Último informe de Daymer: ${etiqFecha(dm.ultimo)}.`:""}`;
+  $("#notaCal").innerHTML = `Como el calendario de Cover Manager, pero con <b>el total del club</b>: reservas de pasadía del Front + Palco (en línea, agencias y taquilla) + cruceros, por fecha de visita. Incluye lo ya vendido para fechas futuras. El % es pax ÷ cupo diario (${cupo.pax} pax; ${cupo.reservas} reservas). Segunda fila: de dónde salen los pax, <b>Palco</b> (en línea, agencias y taquilla) + <b>Cover</b> (reservas del Front y cruceros) = <b>Total</b>. El número que muestra Cover Manager aparece al pasar el cursor, para compararlo con su pantalla. Tercera fila: pax digitales (Instagram, Página Web, TikTok, ChatGPT y Palco en línea). En los días con informe de Daymer se muestra lo que facturó, como control; los eventos no están en el total. Por día la cifra puede diferir de Daymer (cambios de fecha, no-shows); por mes queda a ±3 %. <b>Año pasado</b> = pax vendidos para la misma fecha del año anterior con las ventas registradas hasta el mismo día del año anterior (STLY; desde sep-2026). Pasa el cursor sobre un día para ver el detalle.${dm?` Último informe de Daymer: ${etiqFecha(dm.ultimo)}.`:""}`;
 }
 function renderMeta(){
   // Meta del mes en curso (config/metas_pax.csv): pax de pasadías DIGITALES por FECHA DE VISITA.
