@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
-<script src="data.js?v=20261228174555"></script>
+<script src="data.js?v=20261228175100"></script>
 <style>
 /* Identidad Makani Luxury Wanderlust (makaniluxury.com): dorado, arena, crema, gris carbón y verde agua.
    Títulos: Jost (sustituto web de Saveur Sans, la tipografía de títulos de la marca). Texto: Raleway (tipografía de la marca). */
@@ -2158,24 +2158,27 @@ function renderClub(){
   card.hidden = false;
   const suma = (a,b) => { const o={}; CLUB_FILAS.forEach(([k])=>o[k]=0); o.total=0;
     CLUB.filter(r=>enRango(r.fecha,a,b)).forEach(r=>{ CLUB_FILAS.forEach(([k,,g])=>{ if(g){ o[k]+=r[k]||0; o[g]+=r[k]||0; } }); o.total+=r.total||0; }); return o; };
-  const x = suma(A,B), y = suma(CA,CB), sinC = y.total<=0;
+  const x = suma(A,B);
   const s = {}; CLUB_FILAS.forEach(([k])=>s[k]=0); s.total=0;
   CLUB.filter(r=>enRango(r.fecha,A,B)).forEach(r=>{ CLUB_FILAS.forEach(([k,,g])=>{ if(g){ s[k]+=r[k+"_stly"]||0; s[g]+=r[k+"_stly"]||0; } }); s.total+=r.total_stly||0; });
   const sinS = s.total<=0;
+  // Por fuente: Palco (en línea, agencias y taquilla) + Cover (reservas del Front y cruceros) = total
+  x.palco = x.digital_palco + x.palco_otros; x.cover = x.total - x.palco;
+  s.palco = s.digital_palco + s.palco_otros; s.cover = s.total - s.palco;
+  const celdas = (k, neg) => `<td class="n">${neg?`<b>${fmt(x[k])}</b>`:fmt(x[k])}</td><td class="n">${pct(x.total?x[k]/x.total:null)}</td>
+      <td class="n" style="border-left:2px solid var(--sand)">${sinS?"—":fmt(s[k])}</td><td class="n">${sinS?"—":pct(s.total?s[k]/s.total:null)}</td><td class="n">${delta(x[k],s[k],false,sinS)}</td>`;
   const fila = ([k,lbl,g]) => { const sub = !g;
-    return `<tr class="${sub?"":"sub"}"><td>${sub?`<b>${lbl}</b>`:lbl}</td>
-      <td class="n">${sub?`<b>${fmt(x[k])}</b>`:fmt(x[k])}</td><td class="n">${pct(x.total?x[k]/x.total:null)}</td>
-      <td class="n">${sinC?"—":fmt(y[k])}</td><td class="n">${sinC?"—":pct(y.total?y[k]/y.total:null)}</td>
-      <td class="n">${delta(x[k],y[k],false,sinC)}</td>
-      <td class="n" style="border-left:2px solid var(--sand)">${sinS?"—":fmt(s[k])}</td><td class="n">${delta(x[k],s[k],false,sinS)}</td></tr>`; };
+    return `<tr class="${sub?"":"sub"}"><td>${sub?`<b>${lbl}</b>`:lbl}</td>${celdas(k, sub)}</tr>`; };
   const ctl = controlDaymer(A,B), dm = D.daymer_meta;
-  const filaCtl = ctl.dias ? `<tr class="sub"><td>Control: Daymer, pasadías facturadas (${ctl.dias} días con informe en el rango)</td><td class="n">${fmt(ctl.daymer)}</td><td class="n" colspan="6">esta regla, los mismos días: ${fmt(ctl.regla)} (${ctl.daymer?(ctl.regla>=ctl.daymer?"+":"")+fmt(100*(ctl.regla/ctl.daymer-1),1)+" %":"—"})</td></tr>` : "";
-  const filaEv = ctl.dias ? `<tr class="sub"><td>Eventos, personas atendidas (Daymer, aparte del total)</td><td class="n">${fmt(ctl.eventos)}</td><td class="n" colspan="6">solo los días con informe</td></tr>` : "";
-  $("#tablaClub").innerHTML = `<table class="cv"><thead><tr><th>Segmento</th><th class="n">Pax</th><th class="n">% del total</th><th class="n">Pax comparación</th><th class="n">% comparación</th><th class="n">Variación</th><th class="n" style="border-left:2px solid var(--sand)">Mismo corte año pasado</th><th class="n">Var. vs año pasado</th></tr></thead><tbody>
+  const filaCtl = ctl.dias ? `<tr class="sub"><td>Control: Daymer, pasadías facturadas (${ctl.dias} días con informe en el rango)</td><td class="n">${fmt(ctl.daymer)}</td><td class="n" colspan="4">esta regla, los mismos días: ${fmt(ctl.regla)} (${ctl.daymer?(ctl.regla>=ctl.daymer?"+":"")+fmt(100*(ctl.regla/ctl.daymer-1),1)+" %":"—"})</td></tr>` : "";
+  const filaEv = ctl.dias ? `<tr class="sub"><td>Eventos, personas atendidas (Daymer, aparte del total)</td><td class="n">${fmt(ctl.eventos)}</td><td class="n" colspan="4">solo los días con informe</td></tr>` : "";
+  $("#tablaClub").innerHTML = `<table class="cv"><thead><tr><th>Segmento</th><th class="n">Pax</th><th class="n">% del total</th><th class="n" style="border-left:2px solid var(--sand)">Mismo corte año pasado</th><th class="n">% año pasado</th><th class="n">Var. vs año pasado</th></tr></thead><tbody>
     ${CLUB_FILAS.map(fila).join("")}
-    <tr class="tot"><td>Total de pasadías del club</td><td class="n">${fmt(x.total)}</td><td class="n">100%</td><td class="n">${sinC?"—":fmt(y.total)}</td><td class="n">${sinC?"—":"100%"}</td><td class="n">${delta(x.total,y.total,false,sinC)}</td><td class="n" style="border-left:2px solid var(--sand)">${sinS?"—":fmt(s.total)}</td><td class="n">${delta(x.total,s.total,false,sinS)}</td></tr>
+    <tr class="tot"><td>Total de pasadías del club</td>${celdas("total", true)}</tr>
+    <tr class="sub"><td>↳ Palco (en línea, agencias y taquilla)</td>${celdas("palco")}</tr>
+    <tr class="sub"><td>↳ Cover (reservas del Front y cruceros)</td>${celdas("cover")}</tr>
     ${filaCtl}${filaEv}</tbody></table>`;
-  $("#notaClub").innerHTML = `Pax por <b>fecha de visita</b> (incluye lo ya vendido para fechas futuras del rango). <b>Total = reservas de pasadía del Front + Palco (Internet, agencias y taquilla) + cruceros de Cover.</b> Con esta regla el total queda a ±3 % del informe diario de Daymer por mes (validado en noviembre y diciembre de 2026); por día la diferencia puede ser mayor por cambios de fecha y no-shows. Cover no se suma: cuenta personas que no pagan, no tiene las compras en línea de Palco y casi no tiene los eventos. Palco Call center no se suma: son ventas del Front. Los eventos van aparte, solo con la cifra de Daymer. Digital = Instagram, Página Web, TikTok y ChatGPT, más las compras en línea de Palco. <b>Mismo corte año pasado (STLY)</b>: lo que había vendido para las mismas fechas del año anterior con las ventas registradas hasta el ${D.club_corte?etiqFecha(D.club_corte.replace(/^\d{4}/, y=>String(+y-1))):"mismo día"} (fecha de registro del Front, de compra de Palco y de alta del crucero); las columnas "comparación" usan el periodo de comparación del filtro con todo lo vendido. El STLY empieza en sep-2026, porque el Front registra desde sep-2025.${dm?` Último informe de Daymer: ${etiqFecha(dm.ultimo)} (acumulado del mes: ${fmt(dm.total_mes)} pasadías).`:""}`;
+  $("#notaClub").innerHTML = `Pax por <b>fecha de visita</b> (incluye lo ya vendido para fechas futuras del rango). <b>Total = reservas de pasadía del Front + Palco (Internet, agencias y taquilla) + cruceros de Cover.</b> Con esta regla el total queda a ±3 % del informe diario de Daymer por mes (validado en noviembre y diciembre de 2026); por día la diferencia puede ser mayor por cambios de fecha y no-shows. Cover no se suma: cuenta personas que no pagan, no tiene las compras en línea de Palco y casi no tiene los eventos. Palco Call center no se suma: son ventas del Front. Los eventos van aparte, solo con la cifra de Daymer. Digital = Instagram, Página Web, TikTok y ChatGPT, más las compras en línea de Palco. <b>Mismo corte año pasado (STLY)</b>: lo que había vendido para las mismas fechas del año anterior con las ventas registradas hasta el ${D.club_corte?etiqFecha(D.club_corte.replace(/^\d{4}/, y=>String(+y-1))):"mismo día"} (fecha de registro del Front, de compra de Palco y de alta del crucero). Por fuente: Palco (en línea, agencias y taquilla) + Cover (reservas registradas por el Front, que viajan en el transporte de Cover, más los cruceros) = total; "Cover" no es el número que muestra Cover Manager, que incluye personas que no pagan. Esta tabla usa solo el rango "desde–hasta" del filtro; el periodo de comparación del filtro no se usa aquí. El STLY empieza en sep-2026, porque el Front registra desde sep-2025.${dm?` Último informe de Daymer: ${etiqFecha(dm.ultimo)} (acumulado del mes: ${fmt(dm.total_mes)} pasadías).`:""}`;
 }
 // Calendario del club (pedido 28-dic-2026): imita el calendario de Cover Manager, con el total completo (regla Daymer).
 let CAL_MES = null;
