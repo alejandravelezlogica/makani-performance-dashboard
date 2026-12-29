@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
-<script src="data.js?v=20261229110349"></script>
+<script src="data.js?v=20261229112624"></script>
 <style>
 /* Identidad Makani Luxury Wanderlust (makaniluxury.com): dorado, arena, crema, gris carbón y verde agua.
    Títulos: Jost (sustituto web de Saveur Sans, la tipografía de títulos de la marca). Texto: Raleway (tipografía de la marca). */
@@ -73,7 +73,8 @@ main{padding:30px 40px;max-width:1500px;margin:0 auto}
 .calc .fila2{display:flex;justify-content:space-between;background:#5d6267;border-radius:3px;padding:5px 7px;margin-top:6px;font-size:12px;color:#f1f3f5;gap:4px}
 .calc .dy{font-size:11px;color:#c7ccd1;margin-top:5px}
 .calc .alto{box-shadow:inset 3px 0 0 #f5c518}
-.calc .fuentes{background:#3d4247}
+.calc .fuentes{background:#3d4247;font-size:11px;padding:5px 5px;gap:3px}
+.calc .fuentes span{white-space:nowrap}
 .calc th{color:#e9ecef;position:static;text-align:center;text-transform:none;letter-spacing:0;font-family:var(--body)}
 .calc tr:hover td{background:#2f3439}
 section{display:none}
@@ -2206,11 +2207,11 @@ function renderCalendario(){
     filas += "<tr>";
     for(let k=0;k<7;k++){
       const f = ymd(d), r = porFecha[f] || {}, enMes = d.getMonth()===mm-1;
-      const pax = r.total||0, res = r.reservas||0, dig = (r.digital_wa||0)+(r.digital_palco||0);
-      const ly = r.total_stly||0, paxPalco = (r.digital_palco||0)+(r.palco_otros||0), paxCover = pax - paxPalco;
+      const pax = r.cal_total||0, res = r.cal_reservas||0, dig = (r.digital_wa||0)+(r.digital_palco||0);
+      const ly = r.cal_total_stly||0, paxPalco = r.cal_palco||0, paxCover = r.cal_cover||0;
       if(enMes){ totP += pax; totR += res; totD += dig; totLY += ly; totPal += paxPalco; totCov += paxCover; }
       const oc = cupo.pax ? pax/cupo.pax : 0;
-      const tip = `${etiqFecha(f)}: ${fmt(pax)} pax en ${fmt(res)} reservas. Digital ${fmt(dig)} (WhatsApp ${fmt(r.digital_wa||0)} · Palco en línea ${fmt(r.digital_palco||0)}). Otros del Front ${fmt((r.referidos||0)+(r.agencias||0)+(r.conserjes||0)+(r.ya_visitaron||0)+(r.klm||0)+(r.otros_front||0))}. Palco agencias y taquilla ${fmt(r.palco_otros||0)}. Cruceros ${fmt(r.cruceros||0)}. Eventos ${fmt(r.eventos||0)}. Palco ${fmt(paxPalco)} + Cover ${fmt(paxCover)} = ${fmt(pax)}. Cover Manager muestra ${fmt(r.cover_manager||0)} pax ese día (incluye personas que no pagan; no se usa en el total). Año pasado al mismo corte: ${fmt(ly)} pax (cruceros ${fmt(r.cruceros_stly||0)}).${r.daymer_total_pasadias!=null?` Daymer facturó ${fmt(r.daymer_total_pasadias)} pasadías${r.daymer_eventos?` y ${fmt(r.daymer_eventos)} personas de eventos`:""}.`:""}`;
+      const tip = `${etiqFecha(f)}: ${fmt(pax)} pax en ${fmt(res)} reservas. Cover Manager ${fmt(paxCover)} + Palco ${fmt(paxPalco)} (en línea, agencias y taquilla) = ${fmt(pax)}. Digital ${fmt(dig)} (WhatsApp ${fmt(r.digital_wa||0)} · Palco en línea ${fmt(r.digital_palco||0)}). Año pasado al mismo corte: ${fmt(ly)} pax. Visitas que pagan (regla de la tabla Total del club): ${fmt(r.total||0)}.${r.daymer_total_pasadias!=null?` Daymer facturó ${fmt(r.daymer_total_pasadias)} pasadías${r.daymer_eventos?` y ${fmt(r.daymer_eventos)} personas de eventos`:""}.`:""}`;
       filas += `<td class="${enMes?"":"otro"}${oc>=0.3?" alto":""}" title="${tip}">
         <div class="dh"><span class="${f===hoyS?"hoy":""}">${String(d.getDate()).padStart(2,"0")}</span><span class="i" title="Pax">${ppl}</span><span class="i" title="Reservas">${grid}</span></div>
         <div class="fila"><span class="p">${sun}${fmt(100*oc)}%</span><span>${fmt(pax)}/${cupo.pax}</span><span>${fmt(res)}/${cupo.reservas}</span></div>
@@ -2230,7 +2231,7 @@ function renderCalendario(){
   const mover = n => { const x = new Date(yy,mm-1+n,1); CAL_MES = x.toLocaleDateString("en-CA").slice(0,7); renderCalendario(); };
   $("#calPrev").onclick = () => mover(-1); $("#calNext").onclick = () => mover(1);
   const dm = D.daymer_meta;
-  $("#notaCal").innerHTML = `Como el calendario de Cover Manager, pero con <b>las visitas reales al club</b>: reservas de pasadía del Front + Palco (en línea, agencias y taquilla) + cruceros y eventos de Cover, por fecha de visita. Incluye lo ya vendido para fechas futuras. El % es pax ÷ cupo diario (${cupo.pax} pax; ${cupo.reservas} reservas). Segunda fila: de dónde salen los pax, <b>Palco</b> (en línea, agencias y taquilla) + <b>Cover</b> (reservas del Front, cruceros y eventos) = <b>Total</b>. El número que muestra Cover Manager aparece al pasar el cursor, para compararlo con su pantalla. Tercera fila: pax digitales (Instagram, Página Web, TikTok, ChatGPT y Palco en línea). En los días con informe de Daymer se muestra lo que contó (pasadías y personas de eventos), como control. Por día la cifra puede diferir de Daymer (cambios de fecha, no-shows); por mes queda a ±3 %. <b>Año pasado</b> = pax vendidos para la misma fecha del año anterior con las ventas registradas hasta el mismo día del año anterior (STLY; desde sep-2026). Pasa el cursor sobre un día para ver el detalle.${dm?` Último informe de Daymer: ${etiqFecha(dm.ultimo)}.`:""}`;
+  $("#notaCal").innerHTML = `Qué tan lleno está el club: <b>todo lo que muestra Cover Manager</b> (reservas no canceladas: asesoras, sistema, eventos, cruceros, huéspedes y cortesías) <b>+ Palco</b> (compras en línea, agencias y taquilla, que Cover no tiene), por fecha de visita. Incluye lo ya reservado para fechas futuras. El % es pax ÷ cupo diario (${cupo.pax} pax; ${cupo.reservas} reservas). Segunda fila: <b>Palco</b> + <b>Cover</b> = <b>Total</b>; el número de Cover es el mismo de la pantalla de Cover Manager. Tercera fila: pax digitales (Instagram, Página Web, TikTok, ChatGPT y Palco en línea). Es una medida de ocupación, no de venta: incluye personas que no pagan y, en días pasados, reservas que quedaron "Confirmada" aunque no llegaron. Las visitas que pagan (comparables con Daymer) están en la pestaña Total del club. <b>Año pasado</b> = lo reservado para la misma fecha del año anterior hasta el mismo día del año anterior, con la misma regla (desde ene-2026). Pasa el cursor sobre un día para ver el detalle.${dm?` Último informe de Daymer: ${etiqFecha(dm.ultimo)}.`:""}`;
 }
 function renderMeta(){
   // Meta del mes en curso (config/metas_pax.csv): pax de pasadías DIGITALES por FECHA DE VISITA.
