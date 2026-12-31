@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
-<script src="data.js?v=20261231085534"></script>
+<script src="data.js?v=20261231090015"></script>
 <style>
 /* Identidad Makani Luxury Wanderlust (makaniluxury.com): dorado, arena, crema, gris carbón y verde agua.
    Títulos: Jost (sustituto web de Saveur Sans, la tipografía de títulos de la marca). Texto: Raleway (tipografía de la marca). */
@@ -2277,7 +2277,7 @@ function renderMeta(){
 // Inversión vs presupuesto aprobado (config/presupuesto_aprobado.csv). Obedece el filtro (pedido 1-dic-2026):
 // mes = el de la fecha "hasta" del filtro; invertido = rango filtrado dentro de ese mes.
 function renderInvMes(){
-  const mes = B.slice(0,7), ap = (CAL.aprobado||{})[mes] || {};
+  const mes = B.slice(0,7), ap = {...((CAL.aprobado||{})[mes] || {})};
   // Mismo corte que el resto del informe (último día completo, el del Front): así la inversión no difiere del resumen
   const ultimo = (D.rango.front_hasta && D.rango.front_hasta < D.rango.max) ? D.rango.front_hasta : D.rango.max;
   const ini = A > mes+"-01" ? A : mes+"-01", corte = B < ultimo ? B : ultimo;
@@ -2289,6 +2289,11 @@ function renderInvMes(){
     const h = (p.hasta && p.hasta < corte) ? p.hasta : corte; return [d, h]; };
   const sumar = (rows, k, campo) => { const [d,h] = rango(k); return rows.filter(r=>r.fecha>=d && r.fecha<=h).reduce((t,r)=>t+r[campo],0); };
   const inv = {Meta: sumar(META_ALL, "Meta", "gasto"), Google: sumar(GOO_ALL, "Google", "costo")};
+  // Tope diario sin total aprobado (ene-2027): aprobado = diario × días del periodo mostrado (mismo rango que lo invertido)
+  const dia = ((CAL.aprobado_diario||{})[mes]) || {};
+  const nDias = k => { const [d,h] = rango(k); return Math.max(0, Math.round((new Date(h) - new Date(d))/864e5) + 1); };
+  ["Meta","Google"].forEach(k => { if(dia[k]) ap[k] = dia[k] * nDias(k); });
+  const notaDia = (dia.Meta||dia.Google) ? ` Sin total aprobado para el mes: el aprobado es el tope diario (Meta ${money(dia.Meta||0)} + Google ${money(dia.Google||0)} = ${money((dia.Meta||0)+(dia.Google||0))} por día) × los días transcurridos.` : "";
   const fd = d => { const [yy,mm,dd] = d.split("-").map(Number); return new Date(yy,mm-1,dd).toLocaleDateString("es-CO",{day:"numeric",month:"short"}); };
   const etq = k => { if(!per[k]) return null; const [d,h] = rango(k); return `${fd(d)} – ${fd(h)}`; };
   const hasta = {Meta: etq("Meta"), Google: etq("Google")};
@@ -2305,7 +2310,7 @@ function renderInvMes(){
   const [y,m] = mes.split("-").map(Number);
   const fc = d => { const [yy,mm,dd] = d.split("-").map(Number); return new Date(yy,mm-1,dd).toLocaleDateString("es-CO",{day:"numeric",month:"long"}); };
   const parcial = ini > mes+"-01" ? ` desde el ${fc(ini)}` : "";
-  $("#notaInvMes").innerHTML = `${new Date(y,m-1,1).toLocaleDateString("es-CO",{month:"long",year:"numeric"})} (mes de la fecha final del filtro), todas las campañas de los dos productos, invertido${parcial} hasta el ${fc(corte)}. Cambia con el filtro de fechas.`;
+  $("#notaInvMes").innerHTML = `${new Date(y,m-1,1).toLocaleDateString("es-CO",{month:"long",year:"numeric"})} (mes de la fecha final del filtro), todas las campañas de los dos productos, invertido${parcial} hasta el ${fc(corte)}. Cambia con el filtro de fechas.${notaDia}`;
 }
 function render(){
   A=$("#desde").value; B=$("#hasta").value; if(A>B){ [A,B]=[B,A]; }
